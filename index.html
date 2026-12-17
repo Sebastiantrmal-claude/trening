@@ -1620,10 +1620,9 @@ function vToday(){
   ${!pause ? `<div class="row" style="margin-top:4px">
     ${plan && !doneToday.length && !skippedToday ? `<button class="btn ghost" data-act="skip-today">Dnes vynechám</button>` : ''}
     <button class="btn ghost" data-act="pause-start">Jsem nemocný / pauza</button></div>` : ''}
-  ${plan && ci.pre ? `<div class="note info">Do začátku cyklu si můžeš appku vyzkoušet. <b>Zkušební trénink</b> nic neuloží a ukáže, co by se změnilo.</div>` : ''}
   ${plan ? `<div class="footer"><div class="inner">
-    <button class="btn ${ci.pre ? 'primary' : ''}" data-act="start" data-v="test">Zkušební</button>
-    <button class="btn ${ci.pre ? '' : 'primary'}" data-act="start" data-v="real">${ci.pre ? 'Ostrý ▶' : 'Start ▶'}</button></div></div>` : ''}`;
+    <button class="btn" data-act="start" data-v="test">Zkušební</button>
+    <button class="btn primary" data-act="start" data-v="real">Start ▶</button></div></div>` : ''}`;
 }
 
 /* =====================================================================

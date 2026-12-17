@@ -844,7 +844,7 @@ $app.addEventListener('click', async e => {
       await writeStores({ settings:S.settings }); render(); break; }
     case 'rest-reset': S.settings.restOverrides = {}; await writeStores({ settings:S.settings }); render(); break;
     case 'set-toggle': S.settings[id] = !(id === 'soundSilentMode' ? !!S.settings[id] : S.settings[id] !== false); await writeStores({ settings:S.settings }); if(id === 'soundSilentMode') audioUnlock(); render(); break;
-    case 'sound-test': audioUnlock(); setTimeout(() => { beep(880, 0.12); setTimeout(() => beep(1320, 0.6), 400); }, 100); break;
+    case 'sound-test': audioUnlock(); beep(880, 0.12); setTimeout(() => beep(1320, 0.6), 400); break;
   }
 });
 
@@ -1589,17 +1589,53 @@ function flash(){
 
 /* ---------- Zvuk (iPhone neumí vibrace) ---------- */
 let AC = null;
+// iPhone: Web Audio je při ztišení (přepínač zvonění) němé. Proto v režimu „pípat i při ztišení“
+// hrajeme pípnutí přes <audio> s vygenerovaným WAV – to iOS přehraje i ve ztišeném režimu.
+const TONES = [[880, 0.12], [660, 0.1], [1200, 0.25], [1320, 0.6], [1320, 0.4]];
+const TONE_EL = {};
+function wavUrl(freq, dur){
+  const rate = 22050, n = Math.floor(rate * dur), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, str) => { for(let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for(let i = 0; i < n; i++){
+    const env = Math.min(1, i / (rate * 0.01), (n - i) / (rate * 0.03));
+    v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * freq * i / rate) * env * 0.9 * 32767, true);
+  }
+  return URL.createObjectURL(new Blob([buf], { type:'audio/wav' }));
+}
+function toneEl(freq, dur){
+  const k = freq + '_' + dur;
+  if(!TONE_EL[k]){ const el = new Audio(wavUrl(freq, dur)); el.preload = 'auto'; el.setAttribute('playsinline', ''); TONE_EL[k] = { el, unlocked:false }; }
+  return TONE_EL[k];
+}
 function audioUnlock(){
   try{
-    if(navigator.audioSession) navigator.audioSession.type = S.settings?.soundSilentMode ? 'playback' : 'auto';
-    if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return; AC = new C(); }
-    if(AC.state !== 'running') AC.resume();
-    const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
+    if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
+    if(AC){
+      if(AC.state !== 'running') AC.resume();
+      const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
+    }
+    if(S.settings?.soundSilentMode){
+      // každý zvuk je potřeba „odemknout“ dotykem – přehraje se potichu a hned zastaví
+      for(const [f, d] of TONES){
+        const t = toneEl(f, d); if(t.unlocked) continue;
+        t.el.muted = true;
+        const p = t.el.play();
+        if(p && p.then) p.then(() => { if(t.el.muted){ t.el.pause(); t.el.currentTime = 0; t.el.muted = false; } t.unlocked = true; }).catch(() => { t.el.muted = false; });
+      }
+    }
   }catch(e){}
 }
 function audioResume(){ try{ if(AC && AC.state !== 'running') AC.resume(); }catch(e){} }
 function beep(freq=880, dur=0.15){
-  if(S.settings?.sound === false || !AC) return;
+  if(S.settings?.sound === false) return;
+  if(S.settings?.soundSilentMode){
+    try{ const t = toneEl(freq, dur); t.el.muted = false; t.el.currentTime = 0; const p = t.el.play(); if(p && p.catch) p.catch(() => {}); }catch(e){}
+    return;
+  }
+  if(!AC) return;
   try{
     audioResume();
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
@@ -1862,7 +1898,7 @@ function settingsCard(){
       <button class="btn" data-act="rest-set" data-id="${p}" data-v="15">+</button></div></div>`).join('')}
     ${Object.keys(ro).length ? `<button class="btn ghost" style="min-height:40px" data-act="rest-reset">Vrátit výchozí pauzy</button>` : ''}
     <div class="between" style="margin-top:12px"><span>Zvuk na konci pauzy</span><button class="toggle ${st.sound !== false ? 'on' : ''}" data-act="set-toggle" data-id="sound"></button></div>
-    <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
+    <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
   </div>`;

@@ -1,5 +1,5 @@
 // Service worker – offline cache. Při každé nové verzi appky zvýšit CACHE.
-const CACHE = 'trening-v2-faze3a';
+const CACHE = 'trening-v2-faze3b';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {

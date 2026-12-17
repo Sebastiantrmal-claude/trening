@@ -341,10 +341,29 @@ function buildFromAnswers(ans, prev){
    INDEXEDDB
    ===================================================================== */
 let _db;
-function openDB(){
-  if(_db) return Promise.resolve(_db);
+// Safari (iOS) občas při prvním otevření IndexedDB „zamrzne“ – pomůže nejdřív probudit indexedDB.databases()
+function safariIdbWakeup(){
+  if(!indexedDB.databases) return Promise.resolve();
+  return new Promise(res => {
+    let tries = 0;
+    const tick = () => { indexedDB.databases().finally(res); if(++tries < 50) timer = setTimeout(tick, 100); };
+    let timer; tick();
+    setTimeout(() => clearTimeout(timer), 5000);
+  }).catch(() => {});
+}
+function withTimeout(promise, ms, msg){
+  return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+}
+async function openDB(){
+  if(_db) return _db;
+  if(!window.indexedDB) throw new Error('Prohlížeč nepodporuje IndexedDB (soukromý režim?).');
+  await withTimeout(safariIdbWakeup(), 5000, 'IndexedDB neodpovídá.').catch(() => {});
+  return withTimeout(rawOpenDB(), 8000, 'Úložiště (IndexedDB) neodpovídá. Zavři appku úplně a otevři ji znovu.');
+}
+function rawOpenDB(){
   return new Promise((res, rej) => {
     const rq = indexedDB.open(DB_NAME, DB_VERSION);
+    rq.onblocked = () => rej(new Error('Úložiště je blokované jinou otevřenou kartou appky. Zavři ostatní karty.'));
     rq.onupgradeneeded = () => {
       const db = rq.result;
       for(const [name, keyPath] of Object.entries(STORES)){
@@ -356,7 +375,7 @@ function openDB(){
         if(name === 'xpLog') st.createIndex('date','date');
       }
     };
-    rq.onsuccess = () => { _db = rq.result; res(_db); };
+    rq.onsuccess = () => { _db = rq.result; _db.onversionchange = () => { _db.close(); _db = null; }; res(_db); };
     rq.onerror = () => rej(rq.error);
   });
 }
@@ -475,7 +494,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const EST = '<span class="est" title="Odhad – upřesní se tréninkem">ODHAD</span>';
 
 function render(){
-  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám…</p>'
+  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v1.1)</p>'
     : view === 'welcome' ? vWelcome() : view === 'quiz' ? vQuiz() : vProfile();
 }
 
@@ -852,11 +871,21 @@ function confirmSheet(html, okLabel, onOk){
   document.body.appendChild(m);
 }
 
+/* ---------- Chyby zobrazit na obrazovce (ať se dají nahlásit) ---------- */
+function showFatal(msg){
+  const el = document.createElement('div'); el.className = 'note bad'; el.style.margin = '12px';
+  el.innerHTML = `<b>Chyba:</b> ${esc(msg)}<br><span class="small">Pošli mi prosím tenhle text. <button class="btn" style="min-height:36px;margin-top:8px" onclick="location.reload()">Načíst znovu</button></span>`;
+  document.body.prepend(el);
+}
+window.addEventListener('error', e => showFatal((e.message || 'neznámá chyba') + (e.lineno ? ` (ř. ${e.lineno})` : '')));
+window.addEventListener('unhandledrejection', e => showFatal(String(e.reason?.message || e.reason)));
+
 /* ---------- Start ---------- */
 (async () => {
   render();
   try{ S = await loadAll(); }
-  catch(err){ $app.innerHTML = `<div class="note bad">Nepodařilo se otevřít úložiště: ${esc(err.message)}</div>`; return; }
+  catch(err){ $app.innerHTML = `<div class="note bad">Nepodařilo se otevřít úložiště: ${esc(err.message)}</div>
+    <button class="btn block" onclick="location.reload()">Zkusit znovu</button>`; return; }
   view = onboarded() ? 'profile' : 'welcome';
   render();
 })();

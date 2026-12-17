@@ -160,6 +160,45 @@ details.howto summary{cursor:pointer;color:var(--accent2);font-weight:600;paddin
 .restrow .rs{flex:0 0 auto;display:flex;align-items:center;gap:4px}
 .restrow .rs .btn{width:44px;min-height:44px;padding:0;font-size:22px}
 .restrow .rs b{width:48px;text-align:center}
+.nav button{font-size:15px;padding:0 2px}
+.legend{display:flex;gap:14px;margin:6px 0 2px}
+.legend .lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--line)}
+.legend .lg.m{background:var(--ok)} .legend .lg.p{background:var(--accent)}
+.tree{margin-top:8px}
+.node{display:flex;gap:8px;align-items:flex-start;position:relative;padding:6px 0;cursor:pointer}
+.node .dot{width:28px;height:28px;border-radius:50%;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:var(--card2);border:2px solid var(--line);position:relative;z-index:1;margin-top:10px}
+.node.m .dot{background:var(--ok);border-color:var(--ok);color:#06240f}
+.node.p .dot{background:var(--accent);border-color:var(--accent);color:#1a1208;box-shadow:0 0 0 5px #ff8a3d33}
+.node:not(:last-child)::before{content:"";position:absolute;left:13px;top:44px;bottom:-16px;width:2px;background:var(--line)}
+.node.m:not(:last-child)::before{background:var(--ok)}
+.node.l{opacity:.5}
+.node .nt{flex:1;min-width:0;display:flex;flex-direction:column}
+.node .fig-note{display:none}
+.node.p .nt b{color:var(--accent)}
+svg.chart{width:100%;height:auto;margin-top:8px;overflow:visible}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .ax{fill:var(--muted);font-size:11px}
+svg.chart .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg.chart .pt{fill:var(--accent);stroke:var(--card);stroke-width:2}
+svg.chart .br{fill:var(--accent2);opacity:.75} svg.chart .br.cur{opacity:1}
+svg.chart .hit{fill:transparent;cursor:pointer}
+.sdots{display:flex;gap:4px;margin:8px 0}
+.sdots span{flex:1;text-align:center;background:var(--card2);border-radius:8px;padding:4px 0}
+.sdots b{display:block;font-size:16px} .sdots i{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.badge{background:var(--card2);border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:2px;opacity:.5}
+.badge.on{opacity:1;border:1px solid var(--accent)}
+.badge .bi{font-size:28px} .badge b{font-size:13px}
+.result span{display:block}
+.celebrate{align-items:center;overflow:hidden}
+.cel-card{background:var(--card);border:2px solid var(--accent);border-radius:20px;padding:20px;width:88%;max-width:420px;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1);position:relative;z-index:2;max-height:85vh;overflow:auto}
+.cel{margin-bottom:10px} .cel-ic{font-size:64px;animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes glow{from{transform:scale(1);filter:drop-shadow(0 0 0 #ff8a3d)}to{transform:scale(1.12);filter:drop-shadow(0 0 18px #ff8a3d)}}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:1}
+.confetti i{position:absolute;top:-40px;font-style:normal;font-size:24px;animation:fall 2s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.streak-mini{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -560,9 +599,13 @@ const EST = '<span class="est" title="Odhad – upřesní se tréninkem">ODHAD</
 function render(){
   $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v2.0)</p>'
     : view === 'welcome' ? vWelcome() : view === 'quiz' ? vQuiz()
-    : view === 'today' ? vToday() : view === 'active' ? vActive() : view === 'summary' ? vSummary() : vProfile();
+    : view === 'today' ? vToday() : view === 'active' ? vActive() : view === 'summary' ? vSummary()
+    : view === 'tree' ? safeView(vTree, 'tree') : view === 'progress' ? safeView(vProgress, 'progress') : vProfile();
 }
 
+function safeView(fn, name){
+  try{ return fn(); }catch(e){ console.warn(e); return `${navBar(name)}<div class="note bad">Tuhle obrazovku se nepodařilo zobrazit: ${esc(e.message)}. Trénink a data jsou v pořádku. Pošli mi prosím tenhle text.</div>`; }
+}
 function vWelcome(){
   const hasDraft = !!readDraft();
   return `
@@ -790,6 +833,7 @@ function vProfile(){
   ${navBar('profile')}
   <h1>Profil</h1>
   <p class="muted small">Dotazník ${new Date(p.lastRetestAt || p.onboardingDoneAt).toLocaleDateString('cs-CZ')}${p.lastRetestAt ? ' (re-test)' : ''}</p>
+  ${(() => { try{ return badgesCard(); }catch(e){ return ''; } })()}
   ${summaryBlocks(p, S.liftState, S.skillState, evalsFromState(S.skillState))}
   ${settingsCard()}
   <div class="card"><h2>Záloha dat</h2>
@@ -871,6 +915,12 @@ $app.addEventListener('click', async e => {
       await writeStores({ settings:S.settings }); render(); break; }
     case 'rest-reset': S.settings.restOverrides = {}; await writeStores({ settings:S.settings }); render(); break;
     case 'set-toggle': S.settings[id] = !(id === 'soundSilentMode' ? !!S.settings[id] : S.settings[id] !== false); await writeStores({ settings:S.settings }); if(id === 'soundSilentMode'){ audioUnlock(); if(!S.settings.soundSilentMode) silentStop(); } render(); break;
+    /* ---- fáze 5+6 ---- */
+    case 'tree-open': treeOpen = treeOpen === v ? null : v; { const y = scrollY; render(); scrollTo(0, y); } break;
+    case 'prog-lift': progLift = v; { const y = scrollY; render(); scrollTo(0, y); } break;
+    case 'prog-skill': progSkill = v; { const y = scrollY; render(); scrollTo(0, y); } break;
+    case 'hist': histOpen = histOpen === v ? null : v; { const y = scrollY; render(); scrollTo(0, y); } break;
+    case 'pt': { const el = document.getElementById(id); if(el) el.textContent = v; break; }
     case 'sound-test': audioUnlock(); setTimeout(() => { beep(880, 0.12); setTimeout(() => { beep(1320, 0.6); if(view !== 'active') setTimeout(silentStop, 1000); }, 400); }, 150); break;
   }
 });
@@ -1449,7 +1499,9 @@ const listItem = (block, ids, title) => ({ block, refType:'list', refId:block, t
 
 function buildSession(type, templateId, kind, date){
   const items = [];
-  if(type === 'B'){
+  if(kind === 'boss'){
+    items.push(...buildBossItems(type));
+  } else if(type === 'B'){
     const sp = CATALOG.strengthPlan, tpl = sp.templates[templateId];
     items.push(listItem('warmup', sp.warmup, 'Rozcvička'));
     for(const id of tpl.main){ const it = liftItem(id, 'main', kind); if(it) items.push(it); }
@@ -1553,14 +1605,15 @@ function itemSummary(it){
    OBRAZOVKA DNES
    ===================================================================== */
 function xpLevel(xp){
-  let lvl = 1, need = 250, rest = xp || 0;
-  while(rest >= need){ rest -= need; lvl++; need = 200 + 50 * lvl; }
+  // ODHAD: na další level 200 + 100 × level XP (level 30 ≈ rok poctivého tréninku)
+  let lvl = 1, need = 300, rest = xp || 0;
+  while(rest >= need){ rest -= need; lvl++; need = 200 + 100 * lvl; }
   return { lvl, cur:rest, need, title: lvl >= 30 ? 'Titán' : lvl >= 15 ? 'Gymnasta' : lvl >= 6 ? 'Atlet' : 'Nováček' };
 }
 function navBar(active){
   return `<div class="nav">
-    <button class="${active === 'today' ? 'on' : ''}" data-act="go" data-v="today">Dnes</button>
-    <button class="${active === 'profile' ? 'on' : ''}" data-act="go" data-v="profile">Profil</button></div>`;
+    ${[['today','Dnes'],['tree','Strom'],['progress','Progres'],['profile','Profil']].map(([v, n]) =>
+      `<button class="${active === v ? 'on' : ''}" data-act="go" data-v="${v}">${n}</button>`).join('')}</div>`;
 }
 let todayChoice = null;   // ruční volba typu na dnešek (volný den / jiný trénink)
 function todayPlan(){
@@ -1571,7 +1624,7 @@ function todayPlan(){
   return buildSession(type, templateId, kindFor(d), d);
 }
 function vToday(){
-  const d = today(), xp = xpLevel(S.meta.xpTotal), ci = cycleInfo(d), pause = activePause();
+  const d = today(), gm = gameSafe() || { level:xpLevel(S.meta.xpTotal), streak:{ cur:0, weeks:[], need:4 } }, xp = gm.level, ci = cycleInfo(d), pause = activePause();
   const wk = weekView(d);
   const doneToday = realSessions().filter(s => s.date === d && s.status === 'done');
   const skippedToday = realSessions().find(s => s.date === d && s.status === 'skipped');
@@ -1596,7 +1649,8 @@ function vToday(){
       <h2 style="margin-top:8px">${esc(TPL_NAME[plan.templateId])}</h2>
       ${doneToday.length ? `<div class="note info">Dnes už máš odcvičeno ✅ Další trénink je navíc.</div>` : ''}
       ${skippedToday ? `<div class="note">Dnešní trénink je označený jako vynechaný.</div>` : ''}
-      ${plan.kind === 'boss' ? `<div class="note info">Testy bosse přijdou ve fázi 5. Zatím je tohle lehčí trénink.</div>` : ''}
+      ${plan.kind === 'boss' ? `<div class="note info">👹 <b>Boss!</b> ${plan.type === 'B' ? 'Test 3RM (3 opakování s maximem) – jen s jistícími tyčemi a s parťákem, když to jde.' : 'Maximální výdrž nebo počet opakování v aktuální úrovni, jen v čisté technice.'} Porazíš ho, když překonáš aspoň 60 % minulých výsledků. ${EST}</div>` : ''}
+      ${plan.kind === 'deload' ? `<div class="note info">Lehčí týden: méně sérií a nižší zátěž. Na konci týdne čeká boss 👹</div>` : ''}
       ${plan.plan.map(it => `<div class="pl ${it.refType === 'list' ? 'pl-list' : ''}">
         <div class="between"><b>${esc(it.title)}</b>${it.est ? EST : ''}</div>
         <div class="small muted">${it.gatePart ? esc(it.sub) + ': ' : ''}${itemSummary(it)}</div></div>`).join('')}
@@ -1611,7 +1665,7 @@ function vToday(){
   <div class="xpbar"><div class="between small"><b>Level ${xp.lvl} · ${xp.title}</b><span class="muted">${xp.cur} / ${xp.need} XP</span></div>
     <div class="bar"><i style="width:${Math.min(100, xp.cur / xp.need * 100)}%"></i></div></div>
   <h1>Dnes <span class="muted" style="font-size:16px">${DAY_LONG[dayIdOf(d)]} ${fmtDate(d)}</span></h1>
-  <p class="small muted">${cyc}</p>
+  <p class="small muted">${cyc} · 🔥 série ${gm.streak.cur} ${gm.streak.cur === 1 ? 'týden' : gm.streak.cur >= 2 && gm.streak.cur <= 4 ? 'týdny' : 'týdnů'}${gm.streak.weeks.at(-1) ? ` (tento týden ${gm.streak.weeks.at(-1).n}/${gm.streak.need})` : ''}</p>
   ${main}
   <div class="card"><h3>Tento týden</h3>
     <div class="week">${wk.map(w => `<div class="wd ${w.date === d ? 'now' : ''} st-${w.status}">
@@ -1820,7 +1874,7 @@ async function logSet(){
   startRest(restSec, lastOfItem ? 'Přechod na další cvik' : 'Pauza');
   await persistAct();
   render();
-  if(failed && !lastOfItem) offerLower(it, rec);
+  if(failed && !lastOfItem && !it.boss) offerLower(it, rec);
 }
 function offerLower(it, rec){
   const mk = measureKind(it.measure);
@@ -2035,7 +2089,7 @@ function computeProgress(session, sets){
   const meta = JSON.parse(JSON.stringify(S.meta));
   const counts = session.kind === 'normal';
   let xp = 0;
-  const gateOk = {};
+  const gateOk = {}, events = [];
   const workSets = sets.filter(x => !x.isWarmup && x.refType !== 'list');
   xp += workSets.length * XP_SET;
   if(workSets.length) xp += XP_SESSION;
@@ -2132,6 +2186,7 @@ function computeProgress(session, sets){
           st.target = null;   // na nové úrovni se začíná odhadem (5 s / polovina kritéria)
           changes.push(`🎉 ${sk.nameCs}: zvládnuto „${L.nameCs}“! Odemčeno: ${nx.nameCs}.`);
         } else changes.push(`🎉 ${sk.nameCs}: celá dovednost zvládnutá!`);
+        events.push({ type:'unlock', skillId:sk.id, levelId:L.id, nextId: nx?.id || null });
       } else {
         const allGood = xs.length >= it.sets.length && xs.every(x => x.quality === 'clean' && val(x) >= tgt0 && !x.tooHeavy);
         const hard = xs.filter(x => x.quality === 'fail' || x.tooHeavy || val(x) < tgt0 * 0.5).length >= Math.ceil(xs.length / 2);
@@ -2180,27 +2235,48 @@ function computeProgress(session, sets){
     if(nx){ st.currentLevelId = nx.id; st.levels[nx.id] = { ...(st.levels[nx.id] || {}), status:'in_progress', startedAt:new Date().toISOString(), passStreak:0 }; st.target = null; }
     xp += 150;
     changes.push(`🎉 ${sk.nameCs}: průprava splněna! Odemčeno: ${nx ? nx.nameCs : '–'}.`);
+    events.push({ type:'unlock', skillId:sk.id, levelId:lid, nextId: nx?.id || null, gate:true });
   }
-  if(!counts && session.kind !== 'normal') changes.push('Lehčí týden – zátěž se nemění.');
+  if(!counts && session.kind !== 'normal') changes.push(session.kind === 'boss' ? 'Boss – zátěž se nemění, testy jen měří.' : 'Lehčí týden – zátěž se nemění.');
   meta.xpTotal = (meta.xpTotal || 0) + xp;
-  return { liftState, skillState, meta, records, xp, changes };
+  return { liftState, skillState, meta, records, xp, changes, events };
 }
 
 async function finishSession(){
   const s = ACT.s;
   // nezačatá rozcvička/zklidnění se neukládají jako série; ostatní se uloží, jak jsou
+  const g0 = gameSafe();   // gamifikace nikdy nesmí zablokovat uložení tréninku
   const pr = computeProgress(s, ACT.sets);
   s.status = 'done'; s.finishedAt = new Date().toISOString(); s.xpEarned = pr.xp; s.restEnd = null; delete s.override; delete s.cursor;
-  const summary = { s, sets:ACT.sets, pr, test:ACT.test };
+  if(pr.events.length) s.events = pr.events;
+  let boss = null;
+  try{ if(s.kind === 'boss') boss = bossEvaluate(s, ACT.sets); }catch(e){ console.warn('boss', e); }
+  const summary = { s, sets:ACT.sets, pr, test:ACT.test, boss, g0 };
   if(ACT.test){
     localStorage.removeItem(KEY_TEST);
   } else {
     const xpLog = [{ id:uuid(), date:s.date, amount:pr.xp, source:'session', refId:s.id }];
-    await writeStores({ sessions:[s], sets:ACT.sets, liftState:pr.liftState, skillState:pr.skillState, meta:pr.meta, records:pr.records, xpLog });
+    const extra = {};
+    if(boss && boss.results.length){
+      try{ extra.bosses = [bossRecordFor(s, boss)]; }catch(e){ console.warn('boss', e); }
+      if(boss.defeated) xpLog.push({ id:uuid(), date:s.date, amount:boss.xp, source:'boss', refId:s.id });
+    }
+    await writeStores({ sessions:[s], sets:ACT.sets, liftState:pr.liftState, skillState:pr.skillState, meta:pr.meta, records:pr.records, xpLog, ...extra });
     S = await loadAll();
+    try{ const sg = await syncGame(); summary.g1 = sg.g; summary.newBadges = sg.newBadges; }catch(e){ console.warn('syncGame', e); }
   }
   ACT = null; wakeLockOff(); silentStop();
   LAST_SUMMARY = summary; view = 'summary'; render(); scrollTo(0, 0);
+  try{
+  const cel = [];
+  for(const ev of pr.events){ const L = LEVEL[ev.levelId], nx = LEVEL[ev.nextId];
+    cel.push({ icon: nx ? '🔓' : '👑', title: nx ? `Odemčeno: ${nx.nameCs}` : `${SKILL[ev.skillId].nameCs} zvládnutý!`, text: `${SKILL[ev.skillId].nameCs}: zvládnuto „${L.gate ? 'Průprava' : L.nameCs}“` }); }
+  if(boss && boss.results.length && boss.defeated) cel.push({ icon:'👹', title: boss.first ? 'Boss změřen!' : 'Boss poražen!', text:`+${boss.xp} XP` });
+  if(summary.g1 && g0 && summary.g1.level.lvl > g0.level.lvl) cel.push({ icon:'⬆️', title:`Level ${summary.g1.level.lvl}!`, text: summary.g1.level.title });
+  for(const b of (summary.newBadges || [])){ const B = BADGES.find(x => x.id === b.badgeId); if(B) cel.push({ icon:B.icon, title:`Odznak: ${B.name}`, text:B.desc }); }
+  if(!ACT && !summary.test) celebrate(cel);
+  else if(summary.test && cel.length) celebrate(cel.map(c => ({ ...c, text:(c.text || '') + ' (zkušební – neuloženo)' })));
+  }catch(e){ console.warn('celebrate', e); }
 }
 let LAST_SUMMARY = null;
 function vSummary(){
@@ -2210,7 +2286,13 @@ function vSummary(){
   const min = Math.round((new Date(s.finishedAt) - new Date(s.startedAt)) / 60000);
   return `<div class="hero"><div class="logo">${test ? '🧪' : '🏁'}</div><h1>${test ? 'Zkušební trénink hotový' : 'Trénink uložen'}</h1>
     <p class="muted">${esc(TPL_NAME[s.templateId])} · ${min} min</p></div>
-    <div class="result"><div><span>Série</span><b>${work.length}</b></div><div><span>Objem</span><b>${fmt(vol, 0)} kg</b></div><div><span>XP</span><b>+${pr.xp}</b></div></div>
+    <div class="result"><div><span>Série</span><b>${work.length}</b></div><div><span>Objem</span><b>${fmt(vol, 0)} kg</b></div><div><span>XP</span><b>+${pr.xp + (LAST_SUMMARY.boss?.xp || 0)}</b></div></div>
+    ${LAST_SUMMARY.g1 ? `<div class="xpbar" style="margin-top:12px"><div class="between small"><b>Level ${LAST_SUMMARY.g1.level.lvl} · ${LAST_SUMMARY.g1.level.title}</b><span class="muted">${LAST_SUMMARY.g1.level.cur} / ${LAST_SUMMARY.g1.level.need} XP</span></div>
+      <div class="bar"><i style="width:${Math.min(100, LAST_SUMMARY.g1.level.cur / LAST_SUMMARY.g1.level.need * 100)}%"></i></div>
+      <p class="small muted">Série týdnů: ${LAST_SUMMARY.g1.streak.cur} 🔥 · tento týden ${LAST_SUMMARY.g1.streak.weeks.at(-1)?.n || 0}/${LAST_SUMMARY.g1.streak.need}</p></div>` : ''}
+    ${LAST_SUMMARY.boss && LAST_SUMMARY.boss.results.length ? `<div class="card"><h2>${LAST_SUMMARY.boss.defeated ? (LAST_SUMMARY.boss.first ? '👹 Boss změřen' : '👹 Boss poražen!') : '👹 Boss tentokrát vyhrál'}</h2>
+      ${LAST_SUMMARY.boss.first ? '<p class="small muted">První boss je měření. Příště budeš překonávat tyhle výsledky.</p>' : `<p class="small muted">Překonáno ${Math.round(LAST_SUMMARY.boss.share * 100)} % testů (potřeba 60 %).</p>`}
+      <ul class="lst">${LAST_SUMMARY.boss.results.map(r => `<li>${esc(r.title)}: <b>${fmt(r.value)} ${r.unit}</b>${r.prev != null ? ` (minule ${fmt(r.prev)})` : r.bestBefore != null ? ` <span class="muted">(dřív ${fmt(r.bestBefore)})</span>` : ''} ${r.beaten === true ? '⬆️' : r.beaten === false ? '–' : ''}</li>`).join('')}</ul></div>` : ''}
     <div class="card"><h2>${test ? 'Co by se změnilo' : 'Co se mění příště'}</h2>
       ${pr.changes.length ? `<ul class="lst">${pr.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '<p class="muted">Nic ke změně.</p>'}
       ${test ? '<div class="note info">Zkušební trénink se neuložil, data zůstala beze změny.</div>' : ''}
@@ -2257,8 +2339,502 @@ function settingsCard(){
     <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.2.1</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.3.0</p>
   </div>`;
+}
+
+
+/* =====================================================================
+   FÁZE 5 + 6: GAMIFIKACE, STROM DOVEDNOSTÍ, PROGRES
+   Zásada: XP, série, odznaky i bossové se DOPOČÍTÁVAJÍ z historie (tréninky,
+   série, rekordy, stav dovedností). Nic z historie se nepřepisuje, takže
+   funguje i zpětně pro tréninky odcvičené ve starší verzi appky.
+   meta.xpTotal / meta.level / meta.streak jsou jen cache pro rychlé zobrazení.
+   ===================================================================== */
+const XP_STREAK_WEEK = 50, XP_BOSS = 500;          // ODHAD (kap. 7)
+const BOSS_WIN_SHARE = 0.6;                        // ODHAD: porazit = překonat aspoň 60 % testů
+const BOSS_LIFTS = ['squat', 'bench', 'deadlift', 'ohp'];
+const BOSS_RAMP = [[0.4, 5], [0.6, 3], [0.75, 2], [0.88, 1]];   // ODHAD: náběh na 3RM
+
+const BADGES = [
+  { id:'first_session', icon:'🎬', name:'První trénink', desc:'Odcvič první trénink v appce.' },
+  { id:'sessions_10', icon:'🔟', name:'10 tréninků', desc:'Odcvič 10 tréninků.', n:10 },
+  { id:'sessions_50', icon:'💪', name:'50 tréninků', desc:'Odcvič 50 tréninků.', n:50 },
+  { id:'sessions_100', icon:'💯', name:'100 tréninků', desc:'Odcvič 100 tréninků.', n:100 },
+  { id:'sessions_250', icon:'🏛️', name:'250 tréninků', desc:'Odcvič 250 tréninků.', n:250 },
+  { id:'first_pr', icon:'🏆', name:'První rekord', desc:'Překonej v tréninku svůj osobní rekord.' },
+  { id:'first_unlock', icon:'🔓', name:'První odemčení', desc:'Odemkni v tréninku novou úroveň dovednosti.' },
+  { id:'streak_4', icon:'🔥', name:'Měsíc v kuse', desc:'4 týdny v řadě se splněným plánem.', w:4 },
+  { id:'streak_10', icon:'🔥', name:'10 týdnů v řadě', desc:'10 týdnů v řadě se splněným plánem.', w:10 },
+  { id:'streak_26', icon:'🌋', name:'Půl roku v kuse', desc:'26 týdnů v řadě se splněným plánem.', w:26 },
+  { id:'streak_52', icon:'👑', name:'Celý rok', desc:'52 týdnů v řadě se splněným plánem.', w:52 },
+  { id:'bench_100', icon:'🏋️', name:'Bench 100 kg', desc:'Série se 100 kg na benchi.', lift:'bench', kg:100 },
+  { id:'squat_15bw', icon:'🦵', name:'Dřep 1,5× tělo', desc:'Dřep s 1,5násobkem tělesné váhy.', lift:'squat', bw:1.5 },
+  { id:'deadlift_2bw', icon:'⚓', name:'Mrtvý tah 2× tělo', desc:'Mrtvý tah s dvojnásobkem tělesné váhy.', lift:'deadlift', bw:2 },
+  { id:'full_front_lever', icon:'🪽', name:'Front lever', desc:'Plný front lever.', level:'fl.full' },
+  { id:'full_back_lever', icon:'🦇', name:'Back lever', desc:'Plný back lever.', level:'bl.full' },
+  { id:'full_planche', icon:'🛸', name:'Planche', desc:'Plná planche.', level:'pl.full' },
+  { id:'full_iron_cross', icon:'✝️', name:'Iron cross', desc:'Plný kříž na kruzích.', level:'ic.full' },
+  { id:'mu_bar', icon:'🆙', name:'Muscle-up na hrazdě', desc:'3× 3 muscle-upy na hrazdě.', level:'mu.bar_3' },
+  { id:'mu_rings', icon:'💍', name:'Muscle-up na kruzích', desc:'Muscle-upy na kruzích.', level:'mu.rings' },
+  { id:'hs_60', icon:'🤸', name:'Stojka 60 s', desc:'Volná stojka 60 s.', level:'hs.free_60' },
+  { id:'hspu_free', icon:'🚀', name:'Volné kliky ve stojce', desc:'Kliky ve volné stojce.', level:'hspu.free' },
+  { id:'l_sit_20', icon:'🪑', name:'L-sed', desc:'L-sed 3× 20 s.', level:'ls.l_sit' },
+  { id:'v_sit', icon:'✌️', name:'V-sed', desc:'V-sed.', level:'ls.v_sit' },
+  { id:'human_flag', icon:'🚩', name:'Human flag', desc:'Plná vlajka.', level:'hf.full' },
+  { id:'oap', icon:'☝️', name:'Shyb na jedné ruce', desc:'Plný shyb na jedné ruce.', level:'oap.single' },
+  { id:'boss_first', icon:'👹', name:'První boss', desc:'Poraz prvního bosse (testovací týden).' },
+  { id:'boss_3', icon:'🐉', name:'3 bossové v řadě', desc:'Poraz 3 bosse po sobě.' },
+];
+
+const dateOf = iso => iso ? ymd(new Date(iso)) : null;
+const isWork = x => !x.isWarmup && x.refType !== 'list';
+function sessionSets(id){ return (S.sets || []).filter(x => x.sessionId === id); }
+function sessionXp(s){
+  if(typeof s.xpEarned === 'number' && s.xpEarned > 0) return s.xpEarned;
+  const n = sessionSets(s.id).filter(isWork).length;   // starší / neúplný záznam → dopočítat
+  return n ? n * XP_SET + XP_SESSION : 0;
+}
+const trainingDaysCount = () => Object.values(S.profile?.trainingDays || {}).filter(Boolean).length || 4;
+
+/* ---------- Série týdnů (se zmrazením při pauze) ---------- */
+function streakInfo(){
+  const done = doneSessions(), need = trainingDaysCount();
+  let start = S.meta?.cycle?.startDate || null;
+  if(done[0] && (!start || done[0].date < start)) start = done[0].date;
+  const out = { cur:0, best:0, frozen:0, okWeeks:0, need, weeks:[], reached:{} };
+  if(!start) return out;
+  const byWeek = {};
+  for(const s of done) (byWeek[mondayOf(s.date)] ||= []).push(s);
+  const curMon = mondayOf(today());
+  for(let w = mondayOf(start); w <= curMon; w = addDays(w, 7)){
+    const list = (byWeek[w] || []).sort((a, b) => a.date.localeCompare(b.date)), n = list.length;
+    let paused = false; for(let i = 0; i < 7; i++) if(pausedOn(addDays(w, i))){ paused = true; break; }
+    let status;
+    if(n >= need){
+      out.cur++; out.okWeeks++; status = 'ok';
+      out.best = Math.max(out.best, out.cur);
+      const at = list[need - 1].date;
+      for(const b of BADGES) if(b.w && out.cur >= b.w && !out.reached[b.id]) out.reached[b.id] = at;
+    } else if(w === curMon) status = paused ? 'frozen-now' : 'current';
+    else if(paused){ out.frozen++; status = 'frozen'; }
+    else { out.cur = 0; status = 'miss'; }
+    out.weeks.push({ mon:w, n, status });
+  }
+  return out;
+}
+
+/* ---------- Odemčené úrovně v tréninku (zpětně podle času zvládnutí) ---------- */
+function unlocksFromHistory(){
+  const out = [];
+  const ses = doneSessions().filter(s => s.startedAt && s.finishedAt);
+  for(const st of (S.skillState || [])) for(const [lid, lv] of Object.entries(st.levels || {})){
+    if(lv.status !== 'mastered' || !lv.masteredAt) continue;
+    const t = new Date(lv.masteredAt).getTime();
+    const s = ses.find(s => t >= new Date(s.startedAt).getTime() - 1000 && t <= new Date(s.finishedAt).getTime() + 60000);
+    if(s) out.push({ levelId:lid, skillId:st.skillId, date:s.date, sessionId:s.id });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* ---------- Bossové ---------- */
+// Seznam částí bosse (síla = trénink B, kalistenika = trénink A) chronologicky
+function bossParts(){
+  const out = [];
+  for(const b of (S.bosses || [])) for(const [type, p] of Object.entries(b.parts || {})) out.push({ cycleIndex:b.cycleIndex, type, ...p });
+  return out.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+}
+
+/* ---------- Hlavní výpočet ---------- */
+function gameSafe(){ try{ return game(); }catch(e){ console.warn('game', e); return null; } }
+function game(){
+  const done = doneSessions();
+  const streak = streakInfo();
+  const parts = bossParts();
+  const xpSessions = done.reduce((a, s) => a + sessionXp(s), 0);
+  const xpStreak = streak.okWeeks * XP_STREAK_WEEK;
+  const xpBoss = parts.reduce((a, p) => a + (p.defeated ? (p.xp || XP_BOSS) : 0), 0);
+  const xp = xpSessions + xpStreak + xpBoss;
+  // odznaky
+  const earned = {};
+  const put = (id, date, extra) => { if(date && !earned[id]) earned[id] = { date, ...(extra || {}) }; };
+  if(done[0]) put('first_session', done[0].date);
+  for(const b of BADGES) if(b.n && done.length >= b.n) put(b.id, done[b.n - 1].date);
+  for(const b of BADGES) if(b.w && streak.reached[b.id]) put(b.id, streak.reached[b.id]);
+  const recs = (S.records || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const firstPr = recs.find(r => !r.source && r.type !== 'level_unlock' && recs.some(q => q !== r && q.refId === r.refId && q.date <= r.date && q.value < r.value && (q.source || recs.indexOf(q) < recs.indexOf(r))));
+  if(firstPr) put('first_pr', firstPr.date);
+  const unl = unlocksFromHistory();
+  if(unl[0]) put('first_unlock', unl[0].date);
+  const bw = Number(S.profile?.bodyweightKg) || 0;
+  const realIds = new Set(realSessions().map(s => s.id));
+  for(const b of BADGES) if(b.lift){
+    const need = b.kg || b.bw * bw; if(!need) continue;
+    const hit = (S.sets || []).filter(x => x.refId === b.lift && realIds.has(x.sessionId) && (x.actual?.reps || 0) >= 1 && (x.actual?.weightKg || 0) >= need - 1e-9)
+      .sort((a, c) => (a.completedAt || '').localeCompare(c.completedAt || ''))[0];
+    if(hit) put(b.id, dateOf(hit.completedAt));
+  }
+  const lvState = {}; for(const st of (S.skillState || [])) Object.assign(lvState, st.levels || {});
+  for(const b of BADGES) if(b.level){
+    const lv = lvState[b.level];
+    if(lv?.status === 'mastered') put(b.id, dateOf(lv.masteredAt) || today(), { quiz: !unl.some(u => u.levelId === b.level) });
+  }
+  const won = parts.filter(p => p.defeated);
+  if(won[0]) put('boss_first', won[0].date);
+  let run = 0; for(const p of parts){ run = p.defeated ? run + 1 : 0; if(run >= 3){ put('boss_3', p.date); break; } }
+  return { xp, xpSessions, xpStreak, xpBoss, level:xpLevel(xp), streak, earned, unlocks:unl, parts, sessions:done.length };
+}
+
+// Uloží cache do meta a nové odznaky do 'badges' (nic nemaže). Vrací { g, newBadges[] }.
+async function syncGame(){
+  if(!S?.profile || !S.meta) return { g:null, newBadges:[] };
+  const g = game(), m = S.meta;
+  const have = new Set((S.badges || []).map(b => b.badgeId));
+  const newBadges = Object.entries(g.earned).filter(([id]) => !have.has(id)).map(([id, e]) => ({ badgeId:id, earnedAt:e.date, refId:null, fromQuiz: !!e.quiz }));
+  const st = { currentWeeks:g.streak.cur, bestWeeks:g.streak.best, frozenWeeks:g.streak.frozen, lastEvaluatedWeek:isoWeekKey(today()) };
+  const changed = m.xpTotal !== g.xp || m.level !== g.level.lvl || JSON.stringify(m.streak) !== JSON.stringify(st);
+  if(changed){ m.xpTotal = g.xp; m.level = g.level.lvl; m.streak = st; }
+  if(changed || newBadges.length){
+    await writeStores({ ...(changed ? { meta:m } : {}), ...(newBadges.length ? { badges:newBadges } : {}) });
+    S.badges = [...(S.badges || []), ...newBadges];
+  }
+  return { g, newBadges };
+}
+
+/* ---------- Boss: plán testů ---------- */
+function bossLiftItem(id){
+  const ls = (S.liftState || []).find(l => l.exerciseId === id);
+  if(!ls || !ls.enabled || !ls.e1rmKg) return null;
+  const est3 = ls.e1rmKg / (1 + 3 / 30);
+  const step = (ls.incrementKg || 2.5) >= 5 ? 2.5 : plateStep();
+  const w3 = Math.max(20, roundDown(est3, step)), w1 = Math.max(20, roundDown(est3 * 0.95, step));
+  const sets = [];
+  let prev = 0;
+  for(const [pct, r] of BOSS_RAMP){ const rw = Math.max(20, roundDown(w3 * pct)); if(rw >= w1 || rw === prev) continue; sets.push({ weightKg:rw, reps:r, isWarmup:true }); prev = rw; }
+  sets.push({ weightKg:w1, reps:3 }, { weightKg:w3, reps:3 });
+  return { block:'main', refType:'exercise', refId:id, title:`Boss: ${exName(id)} – 3RM`, sub:EX[id].name, measure:EX[id].measure,
+           restProfile:'heavy', restSec:restOf('heavy'), sets, lift:{ repMin:3, repMax:3, inc:ls.incrementKg }, est:true, boss:true,
+           extra:`Pokus 1 na ${fmt(w1)} kg, pokus 2 na ${fmt(w3)} kg. Když 1. šel lehce, přidej 2,5–5 kg. Když šel ztěžka, 2. pokus vynech. Vždy s jistícími tyčemi.` };
+}
+function bossSkillList(){
+  const order = SKILLS.map(s => s.id);
+  const pr = p => p > 0 ? p : 9;
+  return (S.skillState || []).filter(st => {
+    const s = SKILL[st.skillId], L = LEVEL[st.currentLevelId];
+    if(!s || !L || st.locked || L.gate || skillComplete(st) || st.levels?.[L.id]?.status === 'mastered') return false;
+    return st.priority > 0 || s.stress === 'normal';   // priorita 0 jen u běžné zátěže (kříž ne)
+  }).sort((a, b) => pr(a.priority) - pr(b.priority) || order.indexOf(a.skillId) - order.indexOf(b.skillId));
+}
+function bossSkillItem(st){
+  const s = SKILL[st.skillId], L = LEVEL[st.currentLevelId];
+  const mk = metricOf(L), key = mk === 'hold' ? 'holdSec' : 'reps', bk = mk === 'hold' ? 'bestHoldSec' : 'bestReps';
+  const best = st.levels?.[L.id]?.[bk] || st.target?.[key] || (mk === 'hold' ? 5 : 1);
+  return { block:'main', refType:'level', refId:L.id, title:`Boss: ${L.nameCs}`, sub:`${s.nameCs} · max ${mk === 'hold' ? 'výdrž' : 'opakování'}`,
+           measure:L.measure || mk, restProfile:'skill', restSec:restOf('skill'), sets:[{ [key]:best }, { [key]:best }],
+           skillId:s.id, levelId:L.id, boss:true, perSide: /per_side/.test(L.measure || '') || !!L.perSide,
+           extra:`Rekord ${best}${mk === 'hold' ? ' s' : ' opak.'} – zkus ho překonat, jen v čisté technice.`, warning:s.warning };
+}
+function buildBossItems(type){
+  if(type === 'B'){
+    const sp = CATALOG.strengthPlan;
+    return [listItem('warmup', sp.warmup, 'Rozcvička'), ...BOSS_LIFTS.map(bossLiftItem).filter(Boolean), listItem('cooldown', sp.cooldown, 'Zklidnění')];
+  }
+  const cp = CATALOG.calisthenicsPlan, items = [listItem('warmup', cp.warmup, 'Rozcvička')];
+  const list = bossSkillList();
+  let high = 0;
+  list.forEach((st, i) => {
+    const hi = SKILL[st.skillId].stress !== 'normal';
+    if(hi && high >= (cp.maxHighStressSkillsPerSession || 1)) return;
+    if(hi) high++;
+    if(i === 0){ const r = rampItem(st); if(r) items.push(r); }
+    items.push(bossSkillItem(st));
+  });
+  items.push(listItem('cooldown', cp.cooldown, 'Zklidnění'));
+  return items;
+}
+
+/* ---------- Boss: vyhodnocení ---------- */
+function bossEvaluate(session, sets){
+  const bw = Number(S.profile.bodyweightKg) || 0;
+  const prevParts = bossParts().filter(p => p.sessionId !== session.id && p.date <= session.date);
+  const results = [];
+  for(const it of session.plan.filter(it => it.boss)){
+    const xs = sets.filter(x => x.itemId === it.id && !x.isWarmup);
+    if(!xs.length) continue;
+    let value, metric, unit;
+    if(it.lift){
+      const added = it.measure === 'added_weight_reps';
+      value = 0; for(const x of xs) if(x.actual.reps > 0 && x.actual.reps <= 10) value = Math.max(value, epley((added ? bw : 0) + x.actual.weightKg, x.actual.reps));
+      value = round1(value); metric = 'e1rm'; unit = 'kg';
+    } else {
+      metric = measureKind(it.measure) === 'hold' ? 'holdSec' : 'reps'; unit = metric === 'holdSec' ? 's' : 'opak.';
+      value = Math.max(...xs.filter(x => x.quality !== 'fail').map(x => x.actual[metric] || 0), 0);
+    }
+    if(!value) continue;
+    // předchozí boss: stejný cvik / stejná dovednost
+    let prev = null, prevNote = '';
+    for(const p of prevParts) for(const r of (p.results || [])){
+      if(it.lift ? r.refId === it.refId : r.skillId === it.skillId) prev = r;
+    }
+    let beaten = null;
+    if(prev){
+      if(!it.lift && prev.refId !== it.refId){
+        const a = LEVEL[prev.refId]?.idx ?? -1, b = LEVEL[it.refId]?.idx ?? -1;
+        beaten = b > a; prevNote = `minule ${LEVEL[prev.refId]?.nameCs || prev.refId}`;
+      } else beaten = value > prev.value;
+    }
+    // pro zajímavost: nejlepší dřívější rekord (i z dotazníku)
+    const before = (S.records || []).filter(r => r.refId === it.refId && r.date < session.date && (it.lift ? r.type === 'e1rm' : true)).map(r => r.value);
+    results.push({ refId:it.refId, skillId:it.skillId || null, title:it.lift ? exName(it.refId) : LEVEL[it.refId]?.nameCs, metric, unit, value,
+                   prev: prev && prev.refId === it.refId ? prev.value : null, prevNote, beaten, bestBefore: before.length ? Math.max(...before) : null });
+  }
+  const cmp = results.filter(r => r.beaten != null);
+  const first = !prevParts.some(p => p.type === session.type);
+  const share = cmp.length ? cmp.filter(r => r.beaten).length / cmp.length : 1;
+  const defeated = results.length > 0 && (first || !cmp.length || share >= BOSS_WIN_SHARE - 1e-9);
+  return { type:session.type, sessionId:session.id, date:session.date, results, defeated, first, share, xp: defeated ? XP_BOSS : 0 };
+}
+function bossRecordFor(session, part){
+  const ci = session.cycleIndex ?? cycleInfo(session.date).index;
+  const old = (S.bosses || []).find(b => b.cycleIndex === ci);
+  const rec = old ? JSON.parse(JSON.stringify(old)) : { cycleIndex:ci, from:mondayOf(session.date), to:addDays(mondayOf(session.date), 6), parts:{} };
+  rec.parts ||= {};
+  const was = rec.parts[part.type];
+  if(!was || (!was.defeated && part.defeated)) rec.parts[part.type] = part;   // druhý pokus v témže týdnu jen když je lepší
+  rec.defeated = Object.values(rec.parts).some(p => p.defeated);
+  rec.xp = Object.values(rec.parts).reduce((a, p) => a + (p.defeated ? p.xp : 0), 0);
+  return rec;
+}
+
+/* =====================================================================
+   OBRAZOVKA: STROM DOVEDNOSTÍ
+   ===================================================================== */
+let treeOpen = null;   // rozbalená úroveň
+function nodeText(L, lv, st, isCur){
+  const mk = metricOf(L), u = mk === 'hold' ? ' s' : ' opak.';
+  const best = lv?.[mk === 'hold' ? 'bestHoldSec' : 'bestReps'];
+  if(L.gate) return 'Průprava: ' + L.criterion.all.map(c => `${exName(c.exerciseId)} ${c.sets > 1 ? c.sets + '× ' : ''}${c.hold != null ? c.hold + ' s' : c.reps + '×'}`).join(', ');
+  let t = `Postup: ${critText(L)}`;
+  if(best != null) t += ` · rekord ${best}${u}`;
+  if(isCur && st.target){ const v = st.target[mk === 'hold' ? 'holdSec' : 'reps']; if(v != null) t += ` · teď ${st.target.sets || 4}× ${v}${u}`; }
+  return t;
+}
+function vTree(){
+  const sk = (S.skillState || []).map(st => ({ st, s:SKILL[st.skillId] })).filter(x => x.s)
+    .sort((a, b) => (a.st.priority || 9) - (b.st.priority || 9) || SKILLS.indexOf(a.s) - SKILLS.indexOf(b.s));
+  let mAll = 0, nAll = 0, full = 0;
+  for(const { st, s } of sk){ nAll += s.levels.length; mAll += s.levels.filter(L => st.levels?.[L.id]?.status === 'mastered').length; if(skillComplete(st)) full++; }
+  const pr = id => { const r = CATALOG.stressRules[SKILL[id].stress] || CATALOG.stressRules.normal; return r.sessionsToPass; };
+  return `${navBar('tree')}
+  <h1>Strom dovedností</h1>
+  <p class="small muted">Zvládnuto ${mAll} z ${nAll} úrovní · celých dovedností ${full} z ${sk.length}</p>
+  <div class="bar" style="margin:6px 0 4px"><i style="width:${nAll ? mAll / nAll * 100 : 0}%;background:var(--ok)"></i></div>
+  <div class="legend small muted"><span><i class="lg m"></i>zvládnuto</span><span><i class="lg p"></i>právě trénuješ</span><span><i class="lg l"></i>zamčeno</span></div>
+  ${sk.map(({ st, s }) => {
+    const m = s.levels.filter(L => st.levels?.[L.id]?.status === 'mastered').length;
+    const prereq = st.locked && s.prerequisites ? (s.prerequisites.skills || []).map(p => `${SKILL[p.skillId]?.nameCs}: ${LEVEL[p.minLevel]?.nameCs}`).concat((s.prerequisites.strength || []).map(p => `${exName(p.exerciseId)} +${Math.round(p.addedKgOfBodyweight * 100)} % těla × ${p.reps}`)).join(', ') : '';
+    return `<div class="card ${st.locked ? 'off' : ''}">
+      <div class="between"><h2 style="margin:0">${esc(s.nameCs)}</h2>
+        ${skillComplete(st) ? '<span class="tag" style="background:var(--ok);color:#06240f">hotovo 👑</span>' : st.priority ? `<span class="tag p${st.priority}">priorita ${st.priority}</span>` : '<span class="tag">teď ne</span>'}</div>
+      <p class="small muted">${m} / ${s.levels.length} úrovní${s.stress !== 'normal' ? ` · ⚠️ přísnější postup (${pr(s.id)} tréninky po sobě${CATALOG.stressRules[s.stress]?.minWeeksOnLevel ? `, min. ${CATALOG.stressRules[s.stress].minWeeksOnLevel} týdny na úrovni` : ''})` : ''}</p>
+      ${st.locked ? `<div class="note">🔒 Zamčeno${prereq ? ` – odemkne se po: ${esc(prereq)}` : ''}</div>` : ''}
+      <div class="tree">${s.levels.map((L, i) => {
+        const lv = st.levels?.[L.id], status = lv?.status || 'locked', isCur = st.currentLevelId === L.id && status !== 'mastered';
+        const cls = status === 'mastered' ? 'm' : isCur ? 'p' : 'l';
+        const need = pr(s.id), ps = lv?.passStreak || 0;
+        const open = treeOpen === L.id;
+        return `<div class="node ${cls}" data-act="tree-open" data-v="${L.id}">
+          <div class="dot">${cls === 'm' ? '✓' : cls === 'p' ? '▶' : '🔒'}</div>
+          ${figSvg(figFor('level', L.id), 'fig sm')}
+          <div class="nt"><b>${esc(L.gate ? 'Průprava' : L.nameCs)}</b>
+            <span class="small muted">${esc(nodeText(L, lv, st, isCur))}</span>
+            ${isCur && !L.gate ? `<span class="small">Splněno ${ps}/${need}× po sobě ${ps ? '🔥'.repeat(Math.min(ps, need)) : ''}</span>` : ''}
+            ${status === 'mastered' && lv?.masteredAt ? `<span class="small muted">zvládnuto ${fmtDate(dateOf(lv.masteredAt))}</span>` : ''}
+            ${open ? `<div class="small" style="margin-top:6px">${esc(L.name)}${L.support?.length ? `<br>Pomáhá: ${esc(L.support.map(exName).join(', '))}` : ''}</div>` : ''}
+          </div></div>`; }).join('')}</div>
+      ${s.warning ? `<details class="howto"><summary>Bezpečnost</summary><p class="small">${esc(s.warning)}</p></details>` : ''}
+    </div>`; }).join('')}
+  <p class="small muted">Úroveň se odemkne, když kritérium splníš v čisté technice v ${pr('front_lever')} trénincích po sobě (planche a shyb na jedné ruce ve 3, kříž ve 3 a min. 6 týdnů na úrovni). ${EST}</p>`;
+}
+
+/* =====================================================================
+   OBRAZOVKA: PROGRES (grafy, historie, rekordy, bossové)
+   ===================================================================== */
+let progLift = null, progSkill = null, histOpen = null;
+// Jednoduchý čárový graf jedné řady. pts: [{ d:'YYYY-MM-DD', y, t:'popisek' }]
+function lineChart(id, pts, unit){
+  if(!pts.length) return '<p class="small muted">Zatím žádná data. Objeví se po prvních trénincích.</p>';
+  const W = 340, H = 170, L = 38, R = 12, T = 12, B = 26;
+  const xs = pts.map(p => parseYmd(p.d).getTime());
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const pad = Math.max(1, (y1 - y0) * 0.15); y0 = Math.max(0, y0 - pad); y1 = y1 + pad;
+  const X = t => x1 === x0 ? L + (W - L - R) / 2 : L + (t - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B);
+  const ticks = [y0, (y0 + y1) / 2, y1];
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(xs[i]).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+  const last = pts.at(-1);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf">
+    ${ticks.map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v, 0)}</text>`).join('')}
+    <text class="ax" x="${L}" y="${H - 6}">${fmtDate(pts[0].d)}</text>
+    ${pts.length > 1 ? `<text class="ax" x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDate(last.d)}</text>` : ''}
+    ${pts.length > 1 ? `<path class="ln" d="${path}"/>` : ''}
+    ${pts.map((p, i) => `<circle class="pt" cx="${X(xs[i])}" cy="${Y(p.y)}" r="4.5"/>`).join('')}
+    ${pts.map((p, i) => `<circle class="hit" cx="${X(xs[i])}" cy="${Y(p.y)}" r="14" data-act="pt" data-id="${id}" data-v="${esc(`${fmtDate(p.d)}: ${fmt(p.y)} ${unit}${p.t ? ' · ' + p.t : ''}`)}"/>`).join('')}
+  </svg><p class="small" id="${id}">Poslední: <b>${fmt(last.y)} ${unit}</b> (${fmtDate(last.d)})${last.t ? ' · ' + esc(last.t) : ''} <span class="muted">· klepni na bod</span></p>`;
+}
+function barChart(id, bars, unit){
+  if(!bars.some(b => b.y > 0)) return '<p class="small muted">Zatím žádná data.</p>';
+  const W = 340, H = 150, L = 38, R = 8, T = 10, B = 24;
+  const ymax = Math.max(...bars.map(b => b.y)) * 1.1 || 1;
+  const bw = (W - L - R) / bars.length, w = Math.max(4, Math.min(28, bw - 4));
+  const Y = v => T + (1 - v / ymax) * (H - T - B);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sloupcový graf">
+    ${[0, ymax / 2, ymax].map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1000 ? fmt(v / 1000, 0) + ' t' : fmt(v, 0)}</text>`).join('')}
+    ${bars.map((b, i) => { const x = L + i * bw + (bw - w) / 2, y = Y(b.y), h = Math.max(0, H - B - y);
+      return `<path class="br ${b.cur ? 'cur' : ''}" d="M${x},${H - B} V${y + Math.min(4, h)} q0,-4 4,-4 h${w - 8} q4,0 4,4 V${H - B} Z"/>
+        <rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" data-act="pt" data-id="${id}" data-v="${esc(`${b.label}: ${fmt(b.y, 0)} ${unit}`)}"/>`; }).join('')}
+    <text class="ax" x="${L}" y="${H - 6}">${esc(bars[0].label)}</text><text class="ax" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(bars.at(-1).label)}</text>
+  </svg><p class="small" id="${id}">Tento týden: <b>${fmt(bars.at(-1).y, 0)} ${unit}</b> <span class="muted">· klepni na sloupec</span></p>`;
+}
+function liftSeries(id){
+  const bw = Number(S.profile.bodyweightKg) || 0, added = isAdded(id), pts = [];
+  for(const r of (S.records || []).filter(r => r.refId === id && r.type === 'e1rm' && r.source).sort((a, b) => a.date.localeCompare(b.date)))
+    pts.push({ d:r.date, y:added ? r.value - bw : r.value, t:r.source === 'retest' ? 're-test' : 'dotazník' });
+  for(const s of doneSessions()){
+    let best = 0, bs = null;
+    for(const x of sessionSets(s.id)) if(x.refId === id && !x.isWarmup && x.actual?.reps > 0 && x.actual.reps <= 10){
+      const e = epley((added ? bw : 0) + (x.actual.weightKg || 0), x.actual.reps); if(e > best){ best = e; bs = x; } }
+    if(best) pts.push({ d:s.date, y:added ? best - bw : best, t:`${added ? '+' : ''}${fmt(bs.actual.weightKg)} kg × ${bs.actual.reps}${s.kind === 'boss' ? ' (boss)' : ''}` });
+  }
+  return pts.sort((a, b) => a.d.localeCompare(b.d)).map(p => ({ ...p, y:round1(p.y) }));
+}
+function skillSeries(skillId){
+  const st = (S.skillState || []).find(x => x.skillId === skillId); if(!st) return { pts:[], L:null };
+  // úroveň: poslední trénovaná (bez náběhu a mostu), jinak aktuální
+  let lid = st.currentLevelId;
+  const ses = doneSessions();
+  for(const s of ses) for(const it of (s.plan || [])) if(it.skillId === skillId && it.refType === 'level' && !it.ramp && !it.bridgePrev && sessionSets(s.id).some(x => x.itemId === it.id)) lid = it.refId;
+  const L = LEVEL[lid]; if(!L || L.gate) return { pts:[], L };
+  const mk = metricOf(L), key = mk === 'hold' ? 'holdSec' : 'reps', pts = [];
+  for(const r of (S.records || []).filter(r => r.refId === lid && r.source)) pts.push({ d:r.date, y:r.value, t:'dotazník' });
+  for(const s of ses){
+    const v = Math.max(0, ...sessionSets(s.id).filter(x => x.refId === lid && !x.isWarmup && x.quality !== 'fail').map(x => x.actual?.[key] || 0));
+    if(v) pts.push({ d:s.date, y:v, t: s.kind === 'boss' ? 'boss' : '' });
+  }
+  return { pts:pts.sort((a, b) => a.d.localeCompare(b.d)), L, unit: mk === 'hold' ? 's' : 'opak.' };
+}
+function weeklyVolume(){
+  const out = [], curMon = mondayOf(today()), bw = Number(S.profile.bodyweightKg) || 0;
+  for(let i = 11; i >= 0; i--){
+    const mon = addDays(curMon, -7 * i), end = addDays(mon, 6);
+    let v = 0;
+    for(const s of doneSessions().filter(s => s.date >= mon && s.date <= end))
+      for(const x of sessionSets(s.id)) if(!x.isWarmup && x.actual?.reps && x.actual.weightKg != null && EX[x.refId] && measureKind(EX[x.refId].measure) === 'weight')
+        v += ((isAdded(x.refId) ? bw : 0) + x.actual.weightKg) * x.actual.reps;
+    out.push({ label:fmtDate(mon), y:Math.round(v), cur: i === 0 });
+  }
+  return out;
+}
+function sessionDetail(s){
+  const xs = sessionSets(s.id);
+  return (s.plan || []).filter(it => it.refType !== 'list').map(it => {
+    const ss = xs.filter(x => x.itemId === it.id && !x.isWarmup);
+    if(!ss.length) return '';
+    return `<div class="small"><b>${esc(it.title)}</b>: ${ss.map(x => esc(actualTextFor(it, x))).join(', ')}</div>`;
+  }).join('') || '<p class="small muted">Bez zapsaných sérií.</p>';
+}
+function actualTextFor(it, x){
+  const a = x.actual || {}, mk = measureKind(it.measure);
+  if(mk === 'weight') return `${it.measure === 'added_weight_reps' ? '+' : ''}${fmt(a.weightKg)}×${a.reps}`;
+  if(mk === 'hold') return `${a.holdSec} s${x.quality === 'fail' ? ' ✗' : ''}`;
+  return `${a.reps}×${x.quality === 'fail' ? ' ✗' : ''}`;
+}
+function streakDots(g){
+  const ws = g.streak.weeks.slice(-10);
+  const ic = { ok:'🔥', miss:'·', frozen:'❄️', 'frozen-now':'❄️', current:'⏳' };
+  return `<div class="sdots">${ws.map(w => `<span title="${fmtDate(w.mon)}: ${w.n}/${g.streak.need}"><b>${ic[w.status]}</b><i>${fmtDate(w.mon)}</i></span>`).join('')}</div>`;
+}
+function vProgress(){
+  const g = game(), done = doneSessions();
+  const lifts = LIFT_IDS.filter(id => (S.liftState || []).find(l => l.exerciseId === id && l.enabled));
+  if(!progLift || !lifts.includes(progLift)) progLift = lifts[0];
+  const skills = (S.skillState || []).filter(st => !st.locked && SKILL[st.skillId]).sort((a, b) => (a.priority || 9) - (b.priority || 9)).map(st => st.skillId);
+  if(!progSkill || !skills.includes(progSkill)) progSkill = skills[0];
+  const ss = progSkill ? skillSeries(progSkill) : { pts:[] };
+  const lp = progLift ? liftSeries(progLift) : [];
+  // osobní rekordy
+  const bw = Number(S.profile.bodyweightKg) || 0;
+  const liftPr = lifts.map(id => {
+    const r = (S.records || []).filter(r => r.refId === id && r.type === 'e1rm').sort((a, b) => b.value - a.value)[0];
+    let top = null; for(const x of (S.sets || []).filter(x => x.refId === id && !x.isWarmup && x.actual?.reps > 0)) if(!top || x.actual.weightKg > top.actual.weightKg || (x.actual.weightKg === top.actual.weightKg && x.actual.reps > top.actual.reps)) top = x;
+    return { id, r, top };
+  });
+  const skillPr = (S.skillState || []).filter(st => SKILL[st.skillId] && !st.locked).map(st => {
+    const s = SKILL[st.skillId]; let best = null;
+    for(const L of s.levels){ if(L.gate) continue; const lv = st.levels?.[L.id], mk = metricOf(L), v = lv?.[mk === 'hold' ? 'bestHoldSec' : 'bestReps']; if(v != null) best = { L, v, u: mk === 'hold' ? 's' : 'opak.' }; }
+    return { s, best };
+  }).filter(x => x.best);
+  const bosses = (S.bosses || []).slice().sort((a, b) => b.cycleIndex - a.cycleIndex);
+  return `${navBar('progress')}
+  <h1>Progres</h1>
+  <div class="result"><div><span>Level</span><b>${g.level.lvl}</b><span>${g.level.title}</span></div>
+    <div><span>XP celkem</span><b>${g.xp.toLocaleString('cs-CZ')}</b><span>${g.sessions} tréninků</span></div>
+    <div><span>Série týdnů</span><b>${g.streak.cur} 🔥</b><span>nejdelší ${g.streak.best}</span></div></div>
+  <div class="card"><h2>Série týdnů</h2>
+    <p class="small muted">Týden se počítá, když odcvičíš ${g.streak.need} tréninky (Po–Ne). Týden s pauzou ❄️ sérii nepřeruší.${g.streak.frozen ? ` Zmrazeno týdnů: ${g.streak.frozen}.` : ''}</p>
+    ${g.streak.weeks.length ? streakDots(g) : '<p class="small muted">Začne v pondělí.</p>'}
+    <p class="small muted">XP: tréninky ${g.xpSessions} · série týdnů ${g.xpStreak} · bossové ${g.xpBoss} ${EST}</p></div>
+  <div class="card"><h2>Odhad 1RM v čase</h2>
+    <div class="chips">${lifts.map(id => `<button class="chip sm ${id === progLift ? 'on' : ''}" data-act="prog-lift" data-v="${id}">${esc(exName(id))}</button>`).join('')}</div>
+    ${progLift ? lineChart('c-lift', lp, isAdded(progLift) ? 'kg závaží' : 'kg') : ''}
+    <p class="small muted">Z nejlepší pracovní série tréninku (Epley). ${progLift && isAdded(progLift) ? 'U shybů a dipů je to přidané závaží.' : ''}</p></div>
+  <div class="card"><h2>Výdrže a opakování</h2>
+    <div class="chips">${skills.map(id => `<button class="chip sm ${id === progSkill ? 'on' : ''}" data-act="prog-skill" data-v="${id}">${esc(SKILL[id].nameCs)}</button>`).join('')}</div>
+    ${ss.L ? `<p class="small muted" style="margin-top:8px">${esc(ss.L.nameCs)} – nejlepší čistá série v tréninku</p>${lineChart('c-skill', ss.pts, ss.unit)}` : '<p class="small muted">Tahle dovednost je teď v průpravě.</p>'}</div>
+  <div class="card"><h2>Objem po týdnech</h2>${barChart('c-vol', weeklyVolume(), 'kg')}
+    <p class="small muted">Součet váha × opakování v pracovních sériích s činkou nebo závažím (u shybů a dipů včetně těla).</p></div>
+  <div class="card"><h2>Osobní rekordy</h2>
+    <table><tr><th>Síla</th><th class="n">1RM</th><th class="n">Nejtěžší série</th></tr>
+    ${liftPr.map(({ id, r, top }) => `<tr><td>${esc(exName(id))}</td><td class="n">${r ? (isAdded(id) ? '+' + fmt(r.value - bw) : fmt(r.value)) + ' kg' : '–'}${r ? `<br><span class="small muted">${fmtDate(r.date)}${r.source ? ' · dotazník' : ''}</span>` : ''}</td>
+      <td class="n">${top ? `${isAdded(id) ? '+' : ''}${fmt(top.actual.weightKg)} × ${top.actual.reps}` : '–'}</td></tr>`).join('')}</table>
+    <table style="margin-top:10px"><tr><th>Dovednost</th><th class="n">Nejvyšší úroveň s rekordem</th></tr>
+    ${skillPr.map(({ s, best }) => `<tr><td>${esc(s.nameCs)}</td><td class="n">${esc(best.L.nameCs)}<br><b>${best.v} ${best.u}</b></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Bossové 👹</h2>
+    ${bosses.length ? bosses.map(b => `<div class="pl"><b>Cyklus ${b.cycleIndex + 1}</b> <span class="small muted">${fmtDate(b.from)}–${fmtDate(b.to)}</span>
+      ${Object.values(b.parts || {}).map(p => `<div class="small">${p.type === 'B' ? 'Boss síly' : 'Boss kalisteniky'}: ${p.defeated ? '✅ poražen' : '❌ tentokrát ne'}${p.defeated ? ` (+${p.xp} XP)` : ''}
+        <ul class="lst">${p.results.map(r => `<li>${esc(r.title)}: <b>${fmt(r.value)} ${r.unit}</b>${r.prev != null ? ` (minule ${fmt(r.prev)})` : r.prevNote ? ` (${esc(r.prevNote)})` : ''} ${r.beaten === true ? '⬆️' : r.beaten === false ? '–' : ''}</li>`).join('')}</ul></div>`).join('')}</div>`).join('')
+      : `<p class="small muted">Boss přijde na konci 6. týdne cyklu (poslední dva tréninky týdne). Silový boss = 3RM v dřepu, benchi, mrtvém tahu a tlaku nad hlavu, kalistenický = maximální výdrž nebo opakování v aktuální úrovni. Porazíš ho, když překonáš aspoň 60 % minulých výsledků. ${EST}</p>`}</div>
+  <div class="card"><h2>Historie tréninků</h2>
+    ${done.length ? done.slice().reverse().slice(0, 40).map(s => {
+      const n = sessionSets(s.id).filter(isWork).length, min = s.startedAt && s.finishedAt ? Math.round((new Date(s.finishedAt) - new Date(s.startedAt)) / 60000) : null;
+      return `<div class="pi" data-act="hist" data-v="${s.id}"><div class="between"><b>${fmtDate(s.date)} · ${esc(TPL_NAME[s.templateId] || s.templateId)}</b>
+        <span class="small muted">${n} sérií${min ? ` · ${min} min` : ''} · +${sessionXp(s)} XP</span></div>
+        ${s.kind !== 'normal' ? `<span class="tag p2">${KIND_NAME[s.kind]}</span>` : ''}
+        ${histOpen === s.id ? `<div style="margin-top:6px">${sessionDetail(s)}</div>` : ''}</div>`; }).join('')
+      : '<p class="small muted">Zatím žádný odcvičený trénink.</p>'}</div>`;
+}
+
+/* ---------- Odznaky (v Profilu) ---------- */
+function badgesCard(){
+  const g = game();
+  const got = BADGES.filter(b => g.earned[b.id]).length;
+  return `<div class="card"><h2>Odznaky <span class="muted small">${got} / ${BADGES.length}</span></h2>
+    <div class="badges">${BADGES.map(b => { const e = g.earned[b.id];
+      return `<div class="badge ${e ? 'on' : ''}" title="${esc(b.desc)}"><span class="bi">${e ? b.icon : '🔒'}</span><b>${esc(b.name)}</b>
+        <span class="small muted">${e ? fmtDate(e.date) + (e.quiz ? ' · z dotazníku' : '') : esc(b.desc)}</span></div>`; }).join('')}</div></div>`;
+}
+
+/* ---------- Oslava (odemčení, level, odznak, boss) ---------- */
+function celebrate(items){
+  if(!items.length) return;
+  const m = document.createElement('div'); m.className = 'modal celebrate';
+  const conf = Array.from({ length:28 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;animation-duration:${1.6 + (i % 5) * 0.25}s">${['🎉','✨','⭐','💪','🔥'][i % 5]}</i>`).join('');
+  m.innerHTML = `<div class="confetti">${conf}</div><div class="cel-card">${items.map(x => `<div class="cel"><div class="cel-ic">${x.icon}</div><h2>${esc(x.title)}</h2><p class="muted">${esc(x.text || '')}</p></div>`).join('')}
+    <button class="btn primary block" data-ok>Paráda!</button></div>`;
+  m.addEventListener('click', e => { if(e.target.closest('[data-ok]') || e.target === m) m.remove(); });
+  document.body.appendChild(m);
+  try{ if(S.settings?.sound !== false){ [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, i === 3 ? 0.5 : 0.14), i * 160)); } }catch(e){}
 }
 
 /* ---------- UI pomocníci ---------- */
@@ -2295,6 +2871,7 @@ window.addEventListener('unhandledrejection', e => showFatal(String(e.reason?.me
   catch(err){ $app.innerHTML = `<div class="note bad">Nepodařilo se otevřít úložiště: ${esc(err.message)}</div>
     <button class="btn block" onclick="location.reload()">Zkusit znovu</button>`; return; }
   await ensureDefaults();
+  try{ await syncGame(); }catch(e){ console.warn('syncGame', e); }
   view = onboarded() ? 'today' : 'welcome';
   // Rozpracovaný trénink (např. iPhone appku mezitím zavřel) → pokračovat
   if(onboarded()){

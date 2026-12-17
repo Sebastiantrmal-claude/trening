@@ -155,6 +155,11 @@ details.howto summary{cursor:pointer;color:var(--accent2);font-weight:600;paddin
 .wlist{margin:8px 0}
 .wl{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)} .wl:last-child{border:0}
 .wl .fig-note{display:none}
+.restrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.restrow>span{flex:1;min-width:0}
+.restrow .rs{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.restrow .rs .btn{width:44px;min-height:44px;padding:0;font-size:22px}
+.restrow .rs b{width:48px;text-align:center}
 </style>
 </head>
 <body>
@@ -2244,16 +2249,16 @@ async function skipToday(){
 function settingsCard(){
   const st = S.settings, ro = st.restOverrides || {};
   return `<div class="card"><h2>Časovač a zvuk</h2>
-    ${['heavy','volume','skill','accessory'].map(p => `<div class="between" style="margin:8px 0"><span class="small">${esc(CATALOG.restProfiles[p].label)}</span>
-      <div class="stp-in" style="max-width:190px"><button class="btn" data-act="rest-set" data-id="${p}" data-v="-15">−</button>
-      <b style="min-width:56px;text-align:center">${fmtTime(restOf(p))}</b>
+    ${['heavy','volume','skill','accessory'].map(p => `<div class="restrow"><span class="small">${esc(CATALOG.restProfiles[p].label)}</span>
+      <div class="rs"><button class="btn" data-act="rest-set" data-id="${p}" data-v="-15">−</button>
+      <b>${fmtTime(restOf(p))}</b>
       <button class="btn" data-act="rest-set" data-id="${p}" data-v="15">+</button></div></div>`).join('')}
     ${Object.keys(ro).length ? `<button class="btn ghost" style="min-height:40px" data-act="rest-reset">Vrátit výchozí pauzy</button>` : ''}
     <div class="between" style="margin-top:12px"><span>Zvuk na konci pauzy</span><button class="toggle ${st.sound !== false ? 'on' : ''}" data-act="set-toggle" data-id="sound"></button></div>
     <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.2.0</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.2.1</p>
   </div>`;
 }
 

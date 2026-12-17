@@ -133,6 +133,28 @@ td.n,th.n{text-align:right;white-space:nowrap}
 ul.lst{margin:8px 0;padding-left:20px} ul.lst li{margin:4px 0}
 body.flash{animation:fl .5s 3}
 @keyframes fl{50%{background:var(--ok)}}
+
+.figbox{display:flex;flex-direction:column;align-items:center;background:#0b0d11;border-radius:12px;padding:8px;margin:10px 0}
+svg.fig{width:100%;max-width:240px;height:120px}
+svg.fig.sm{width:64px;height:48px;flex:0 0 64px}
+svg.fig .limb{stroke:var(--text);stroke-width:4;stroke-linecap:round}
+svg.fig .limb.torso{stroke-width:5}
+svg.fig .limb.back{stroke:var(--muted);opacity:.7}
+svg.fig .head{fill:var(--text)}
+svg.fig .eq{stroke:var(--accent2);stroke-width:3;stroke-linecap:round;fill:var(--accent2)}
+svg.fig .eq2{stroke:var(--accent2);stroke-width:2;fill:none}
+svg.fig .strap{stroke:var(--muted);stroke-width:1.5}
+svg.fig .floor{stroke:var(--line);stroke-width:3}
+svg.fig .plate{fill:none;stroke:var(--accent);stroke-width:3}
+svg.fig .band{stroke:var(--warn);stroke-width:2;fill:none;stroke-dasharray:4 3}
+svg.fig .arrow{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig-note{font-size:12px;color:var(--muted)}
+details.howto{margin:6px 0}
+details.howto a{text-decoration:none}
+details.howto summary{cursor:pointer;color:var(--accent2);font-weight:600;padding:6px 0}
+.wlist{margin:8px 0}
+.wl{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)} .wl:last-child{border:0}
+.wl .fig-note{display:none}
 </style>
 </head>
 <body>
@@ -940,6 +962,232 @@ document.getElementById('importFile').addEventListener('change', async e => {
 });
 
 /* =====================================================================
+   NÁKRESY CVIKŮ (postavička z úhlů) + BODY TECHNIKY
+   Úhly: 0 = doprava, 90 = dolů, -90 = nahoru, 180 = doleva (osa y míří dolů).
+   p = boky, t = směr trupu (boky → krk), a/a2 = paže [rameno, předloktí], l/l2 = nohy [stehno, holeň].
+   eq = vybavení: [typ, kotva | [x,y]] kotvy: w, w2 (ruce), f, f2 (chodidla), n (krk), p (boky)
+   ===================================================================== */
+const SEG = { t:24, ua:14, fa:13, th:16, sh:16, head:6 };
+const P_HANG = { t:-90, a:[-120,-95], a2:[-60,-85], l:[95,90], l2:[85,90], eq:[['hbar','w']], front:true };
+const P_FL = (l, l2) => ({ p:[70,40], t:180, a:[-75,-75], l, l2, eq:[['bar','w']] });
+const P_BL = (l, l2) => ({ p:[70,40], t:180, a:[-55,-55], l, l2, eq:[['bar','w']], face:'down' });
+const P_PL = (l, l2) => ({ p:[70,45], t:182, a:[70,70], l, l2, eq:[['floor','w']], face:'down' });
+const P_HS = (o={}) => ({ p:[60,30], t:90, a:[90,90], l:[-90,-90], eq:[['floor','w']], ...o });
+const P_HSPU = (o={}) => ({ p:[60,30], t:90, a:[60,120], l:[-90,-90], eq:[['floor','w']], arrow:'down', ...o });
+const P_LSIT = (l, l2, t=-90) => ({ p:[50,50], t, a:[90,90], l, l2, eq:[['floor','w']] });
+const P_FLAG = (l, l2) => ({ p:[78,45], t:180, a:[-150,-150], a2:[150,150], l, l2, eq:[['pole','w']], front:true });
+const P_SUPPORT = eq => ({ t:-90, a:[90,90], l:[95,135], eq:[[eq,'w']] });
+const P_PLANK = { p:[60,60], t:-5, a:[90,90], l:[178,178], eq:[['floor','w']] };
+const P_QUAD = { p:[50,60], t:0, a:[90,90], l:[90,180], eq:[['floor','w']] };
+const P_CROSS = (o={}) => ({ t:-90, a:[0,0], a2:[180,180], l:[90,90], eq:[['rings','w'],['rings','w2']], front:true, ...o });
+const P_MU_TOP = eq => ({ t:-90, a:[90,90], l:[90,90], eq:[[eq,'w']], arrow:'up' });
+
+const FIG = {
+  // ---- síla ----
+  squat:{ p:[55,62], t:-55, a:[150,-60], l:[5,100], eq:[['barbell','n',[-7,3]],['floor','f']], arrow:'up' },
+  deadlift:{ p:[50,52], t:-40, a:[90,90], l:[50,110], eq:[['barbell','w'],['floor','f']], arrow:'up' },
+  bench:{ p:[55,60], t:180, a:[-90,-90], l:[15,100], eq:[['barbell','w'],['bench','p'],['floor','f']], arrow:'up' },
+  ohp:{ t:-90, a:[-90,-90], l:[90,90], eq:[['barbell','w'],['floor','f']], arrow:'up' },
+  row_barbell:{ p:[50,52], t:-20, a:[90,90], l:[60,110], eq:[['barbell','w'],['floor','f']] },
+  dip_weighted:{ ...P_SUPPORT('pbars'), eq:[['pbars','w'],['plate','p']], arrow:'down' },
+  pullup_weighted:{ ...P_HANG, eq:[['bar','w'],['plate','p']], arrow:'up' },
+  // ---- doplňky ----
+  pullup:{ ...P_HANG, arrow:'up' },
+  scap_pull:{ ...P_HANG, arrow:'up' },
+  chest_to_bar:{ t:-100, a:[60,-90], l:[100,100], eq:[['bar','w']], arrow:'up' },
+  archer_pullup:{ t:-90, a:[10,-90], a2:[-155,-155], l:[90,90], eq:[['hbar','w']], front:true },
+  dip:{ ...P_SUPPORT('pbars'), arrow:'down' },
+  ring_dip:{ ...P_SUPPORT('rings'), arrow:'down' },
+  ring_row:{ p:[50,58], t:-25, a:[-80,-80], l:[155,155], eq:[['rings','w'],['floor','f']], arrow:'up' },
+  tuck_fl_row:{ ...P_FL([-140,10]), arrow:'up' },
+  hanging_leg_raise:{ t:-90, a:[-80,-80], l:[0,0], eq:[['bar','w']], arrow:'up' },
+  hollow_hold:{ p:[60,70], t:-165, a:[-170,-170], l:[-15,-15], eq:[['floor',[0,75]]] },
+  arch_hold:{ p:[60,70], t:-160, a:[-165,-165], l:[-20,-20], eq:[['floor',[0,75]]], face:'down' },
+  compression_lift:{ p:[50,70], t:-90, a:[70,80], l:[-10,-10], eq:[['floor',[0,73]]], arrow:'up' },
+  side_plank:{ p:[60,55], t:-160, a:[90,90], a2:[-90,-90], l:[20,20], eq:[['floor','w']], front:true },
+  scap_pushup:{ ...P_PLANK, arrow:'down' },
+  pseudo_planche_pushup:{ ...P_PLANK, a:[110,110], arrow:'down' },
+  planche_lean:{ ...P_PLANK, p:[55,60], t:-8, a:[118,118] },
+  pike_pushup:{ p:[60,40], t:55, a:[95,95], l:[125,125], eq:[['floor','w']], arrow:'down' },
+  german_hang:{ p:[60,50], t:110, a:[-45,-45], l:[100,100], eq:[['rings','w']] },
+  skin_the_cat:{ p:[60,50], t:110, a:[-45,-45], l:[60,150], eq:[['rings','w']], arrow:'rot' },
+  ring_support:{ t:-90, a:[90,90], l:[90,90], eq:[['rings','w']] },
+  rto_support:{ t:-90, a:[90,90], l:[90,90], eq:[['rings','w']], note:'dlaně ven' },
+  straight_arm_pulldown:{ t:-80, a:[-40,-40], l:[90,90], eq:[['cable','w',[35,-30]],['floor','f']], arrow:'down' },
+  cross_pulldown:{ t:-90, a:[10,10], a2:[170,170], l:[90,90], eq:[['cable','w',[18,-30]],['cable','w2',[-18,-30]],['floor','f']], front:true, arrow:'down' },
+  // ---- rozcvička / zklidnění ----
+  general_warmup:{ t:-80, a:[60,-30], a2:[120,160], l:[60,120], l2:[120,80], eq:[['floor',[0,96]]] },
+  wrist_conditioning:{ ...P_QUAD },
+  band_dislocate:{ t:-90, a:[-115,-115], a2:[-65,-65], l:[90,90], eq:[['band','w','w2'],['floor','f']], front:true, arrow:'rot' },
+  cat_cow:{ ...P_QUAD, arrow:'up' },
+  deep_squat_hold:{ p:[60,70], t:-70, a:[10,10], l:[-20,95], eq:[['floor','f']] },
+  pike_stretch:{ p:[45,70], t:-15, a:[5,5], l:[0,0], eq:[['floor',[0,73]]] },
+  chest_shoulder_stretch:{ t:-90, a:[180,180], l:[90,90], eq:[['wall','w'],['floor','f']] },
+  forearm_stretch:{ ...P_QUAD, a:[95,95] },
+};
+const FIG_LEVEL = {
+  'fl.tuck':P_FL([-140,10]), 'fl.adv_tuck':P_FL([-90,0]), 'fl.one_leg':P_FL([0,0],[-90,0]), 'fl.straddle':{ ...P_FL([0,0],[8,8]), note:'nohy od sebe' }, 'fl.full':P_FL([0,0]),
+  'bl.tuck':P_BL([140,-10]), 'bl.adv_tuck':P_BL([90,0]), 'bl.one_leg':P_BL([0,0],[90,0]), 'bl.straddle':{ ...P_BL([0,0],[-8,-8]), note:'nohy od sebe' }, 'bl.full':P_BL([0,0]),
+  'pl.tuck':P_PL([135,10]), 'pl.adv_tuck':P_PL([90,0]), 'pl.straddle':{ ...P_PL([0,0],[-8,-8]), note:'nohy od sebe' }, 'pl.full':P_PL([0,0]),
+  'ic.rto_60':FIG.rto_support, 'ic.band_heavy':P_CROSS({ eq:[['rings','w'],['rings','w2'],['band','w','f']], note:'guma' }),
+  'ic.band_medium':P_CROSS({ eq:[['rings','w'],['rings','w2'],['band','w','f']], note:'guma' }),
+  'ic.band_light':P_CROSS({ eq:[['rings','w'],['rings','w2'],['band','w','f']], note:'guma' }), 'ic.full':P_CROSS(),
+  'mu.c2b':FIG.chest_to_bar, 'mu.negative':{ ...P_MU_TOP('bar'), arrow:'down' }, 'mu.band':{ ...P_MU_TOP('bar'), eq:[['bar','w'],['band','w','f']] },
+  'mu.bar_single':P_MU_TOP('bar'), 'mu.bar_3':P_MU_TOP('bar'), 'mu.rings':P_MU_TOP('rings'),
+  'hs.wall_chest':P_HS({ eq:[['floor','w'],['wall',[66,0]]], note:'čelem ke zdi' }), 'hs.wall_60':P_HS({ eq:[['floor','w'],['wall',[66,0]]], note:'čelem ke zdi' }),
+  'hs.toe_pulls':P_HS({ eq:[['floor','w'],['wall',[70,0]]] }), 'hs.free_10':P_HS(), 'hs.free_30':P_HS(), 'hs.free_60':P_HS(),
+  'hspu.pike':FIG.pike_pushup, 'hspu.elevated_pike':{ p:[60,40], t:70, a:[100,100], l:[150,165], eq:[['floor','w'],['box','f']], arrow:'down' },
+  'hspu.wall_negative':P_HSPU({ eq:[['floor','w'],['wall',[66,0]]] }), 'hspu.wall':P_HSPU({ eq:[['floor','w'],['wall',[66,0]]], arrow:'up' }),
+  'hspu.wall_deficit':P_HSPU({ eq:[['plates','w'],['wall',[66,0]]], arrow:'up' }), 'hspu.free':P_HSPU({ arrow:'up' }),
+  'ls.tuck':P_LSIT([-10,90]), 'ls.one_leg':P_LSIT([0,0],[-10,90]), 'ls.l_sit':P_LSIT([0,0]), 'ls.l_sit_30':P_LSIT([0,0]),
+  'ls.high_l':P_LSIT([-45,-45]), 'ls.v_sit':P_LSIT([-70,-70], null, -100),
+  'hf.vertical':{ p:[70,45], t:90, a:[-160,-160], a2:[160,160], l:[-90,-90], eq:[['pole','w']], front:true },
+  'hf.tuck':P_FLAG([-45,45]), 'hf.adv_tuck':P_FLAG([0,0],[-45,45]), 'hf.straddle':P_FLAG([-15,-15],[15,15]), 'hf.full':P_FLAG([0,0]),
+  'oap.archer':FIG.archer_pullup, 'oap.negative':{ t:-90, a:[60,-90], a2:[100,100], l:[90,90], eq:[['bar','w']], arrow:'down' },
+  'oap.assisted':{ t:-90, a:[60,-90], a2:[110,100], l:[90,90], eq:[['bar','w'],['band','w','w2']], note:'ručník / guma' },
+  'oap.single':{ t:-90, a:[60,-90], a2:[100,100], l:[90,90], eq:[['bar','w']], arrow:'up' },
+};
+const rad = d => d * Math.PI / 180;
+const mv = (pt, ang, len) => [pt[0] + Math.cos(rad(ang)) * len, pt[1] + Math.sin(rad(ang)) * len];
+function figFor(refType, refId){
+  if(refType === 'level'){
+    if(FIG_LEVEL[refId]) return FIG_LEVEL[refId];
+    const L = LEVEL[refId];
+    if(L?.exerciseId && FIG[L.exerciseId]) return FIG[L.exerciseId];
+    if(L?.gate) return FIG[L.criterion.all[0].exerciseId] || null;
+    return null;
+  }
+  return FIG[refId] || null;
+}
+function figSvg(f, cls='fig'){
+  if(!f) return '';
+  const p = f.p || [60, 50];
+  const n = mv(p, f.t, SEG.t), h = mv(n, f.t, SEG.head + 2);
+  const arm = a => { const e = mv(n, a[0], SEG.ua); return [e, mv(e, a[1], SEG.fa)]; };
+  const leg = l => { const k = mv(p, l[0], SEG.th); return [k, mv(k, l[1], SEG.sh)]; };
+  const A = arm(f.a), A2 = f.a2 ? arm(f.a2) : null, Lg = leg(f.l), L2 = f.l2 ? leg(f.l2) : null;
+  const anchors = { w:A[1], w2:(A2 || A)[1], f:Lg[1], f2:(L2 || Lg)[1], n, p };
+  const at = x => Array.isArray(x) ? x : anchors[x];
+  const pts = [p, n, h, ...A, ...Lg, ...(A2 || []), ...(L2 || [])];
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  let x0 = Math.min(...xs) - 10, x1 = Math.max(...xs) + 10, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 8;
+  const eqSvg = [];
+  for(const e of f.eq || []){
+    const [type, an, extra] = e; let q = at(an);
+    if(type === 'bar'){ eqSvg.push(`<circle cx="${q[0]}" cy="${q[1]}" r="3" class="eq"/>`); y0 = Math.min(y0, q[1] - 6); }
+    if(type === 'hbar'){ eqSvg.push(`<line x1="${x0}" y1="${q[1]}" x2="${x1}" y2="${q[1]}" class="eq"/>`); }
+    if(type === 'rings'){ eqSvg.push(`<line x1="${q[0]}" y1="${q[1] - 4}" x2="${q[0]}" y2="${q[1] - 30}" class="strap"/><circle cx="${q[0]}" cy="${q[1]}" r="4" class="eq2"/>`); y0 = Math.min(y0, q[1] - 30); }
+    if(type === 'pbars'){ eqSvg.push(`<line x1="${q[0] - 18}" y1="${q[1] + 1}" x2="${q[0] + 18}" y2="${q[1] + 1}" class="eq"/><line x1="${q[0] - 14}" y1="${q[1] + 1}" x2="${q[0] - 14}" y2="${q[1] + 40}" class="strap"/><line x1="${q[0] + 14}" y1="${q[1] + 1}" x2="${q[0] + 14}" y2="${q[1] + 40}" class="strap"/>`); y1 = Math.max(y1, q[1] + 40); }
+    if(type === 'floor'){ y1 = Math.max(y1, q[1] + 6); eqSvg.push({ floor:q[1] + 1 }); }
+    if(type === 'wall'){ eqSvg.push({ wall:q[0] + 1 }); x1 = Math.max(x1, q[0] + 4); }
+    if(type === 'pole'){ eqSvg.push({ pole:q[0] - 2 }); x0 = Math.min(x0, q[0] - 6); }
+    if(type === 'barbell'){ if(extra) q = [q[0] + extra[0], q[1] + extra[1]]; eqSvg.push(`<line x1="${q[0] - 4}" y1="${q[1]}" x2="${q[0] + 4}" y2="${q[1]}" class="eq"/><circle cx="${q[0]}" cy="${q[1]}" r="8" class="plate"/>`); y0 = Math.min(y0, q[1] - 10); y1 = Math.max(y1, q[1] + 10); x0 = Math.min(x0, q[0] - 10); x1 = Math.max(x1, q[0] + 10); }
+    if(type === 'plate'){ eqSvg.push(`<line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] + 8}" class="strap"/><circle cx="${q[0]}" cy="${q[1] + 13}" r="5" class="plate"/>`); y1 = Math.max(y1, q[1] + 20); }
+    if(type === 'bench'){ eqSvg.push(`<rect x="${q[0] - 34}" y="${q[1] + 3}" width="42" height="4" rx="2" class="eq2"/><line x1="${q[0] - 13}" y1="${q[1] + 7}" x2="${q[0] - 13}" y2="${q[1] + 30}" class="strap"/>`); }
+    if(type === 'box'){ eqSvg.push(`<rect x="${q[0] - 8}" y="${q[1] + 1}" width="16" height="22" class="eq2"/>`); y1 = Math.max(y1, q[1] + 24); }
+    if(type === 'plates'){ eqSvg.push(`<rect x="${q[0] - 6}" y="${q[1] + 1}" width="12" height="5" class="eq2"/>`); eqSvg.push({ floor:q[1] + 7 }); y1 = Math.max(y1, q[1] + 12); }
+    if(type === 'band'){ const r = at(extra); eqSvg.push(`<path d="M${q[0]} ${q[1]} Q ${(q[0] + r[0]) / 2 + 6} ${(q[1] + r[1]) / 2} ${r[0]} ${r[1]}" class="band"/>`); }
+    if(type === 'cable'){ const r = [q[0] + extra[0], q[1] + extra[1]]; eqSvg.push(`<line x1="${q[0]}" y1="${q[1]}" x2="${r[0]}" y2="${r[1]}" class="band"/><circle cx="${r[0]}" cy="${r[1]}" r="3" class="eq"/>`); y0 = Math.min(y0, r[1] - 5); x0 = Math.min(x0, r[0] - 5); x1 = Math.max(x1, r[0] + 5); }
+  }
+  const out = eqSvg.map(s => {
+    if(typeof s === 'string') return s;
+    if(s.floor != null) return `<line x1="${x0}" y1="${s.floor}" x2="${x1}" y2="${s.floor}" class="floor"/>`;
+    if(s.wall != null) return `<line x1="${s.wall}" y1="${y0}" x2="${s.wall}" y2="${y1}" class="floor"/>`;
+    if(s.pole != null) return `<line x1="${s.pole}" y1="${y0}" x2="${s.pole}" y2="${y1}" class="eq"/>`;
+    return '';
+  });
+  const line = (a, b, c='limb') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" class="${c}"/>`;
+  const body = [];
+  if(A2) body.push(line(n, A2[0], 'limb back'), line(A2[0], A2[1], 'limb back'));
+  if(L2) body.push(line(p, L2[0], 'limb back'), line(L2[0], L2[1], 'limb back'));
+  body.push(line(p, n, 'limb torso'), line(n, A[0]), line(A[0], A[1]), line(p, Lg[0]), line(Lg[0], Lg[1]));
+  body.push(`<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="${SEG.head}" class="head"/>`);
+  let arrow = '';
+  if(f.arrow){
+    const ax = x1 - 6, mid = (y0 + y1) / 2;
+    if(f.arrow === 'up') arrow = `<path d="M${ax} ${mid + 10} V${mid - 10} m-4 5 l4 -5 l4 5" class="arrow"/>`;
+    else if(f.arrow === 'down') arrow = `<path d="M${ax} ${mid - 10} V${mid + 10} m-4 -5 l4 5 l4 -5" class="arrow"/>`;
+    else arrow = `<path d="M${ax - 6} ${mid} a6 6 0 1 1 6 6 m-3 -3 l3 3 l-3 3" class="arrow"/>`;
+    x1 += 2;
+  }
+  // stejné měřítko pro všechny nákresy: výřez min. 120 × 110, vycentrovaný
+  let w = x1 - x0, hgt = y1 - y0;
+  if(w < 120){ x0 -= (120 - w) / 2; w = 120; }
+  if(hgt < 110){ y0 -= (110 - hgt) / 2; hgt = 110; }
+  return `<svg class="${cls}" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${hgt.toFixed(0)}" role="img" aria-label="nákres">
+    ${out.join('')}${body.join('')}${arrow}</svg>${f.note ? `<div class="fig-note">${esc(f.note)}</div>` : ''}`;
+}
+
+/* ---------- Body techniky ⚠️ (obecné rady, ne lékařské) ---------- */
+const TIPS = {
+  squat:['Činka na horní části zad, hrudník nahoru.','Kolena jdou ve směru špiček, paty na zemi.','Dolů aspoň do vodorovné polohy stehen, záda rovná.'],
+  deadlift:['Činka nad středem chodidla, těsně u holení.','Záda rovná, lopatky dozadu, tlač nohama do země.','Nahoře dopni boky, nezakláněj se.'],
+  bench:['Lopatky stažené k sobě a dolů, chodidla pevně na zemi.','Činku spouštěj na spodní část hrudníku, lokty asi 45° od těla.','Zápěstí rovně nad lokty.'],
+  ohp:['Zpevni břicho a hýždě, nezakláněj se.','Činka jde těsně kolem obličeje, nahoře hlava „projde“ pod činku.','Lokty mírně před činkou.'],
+  dip_weighted:['Lopatky dolů, mírný předklon.','Dolů, dokud rameno není těsně pod úrovní lokte.','Nahoře propni lokty.'],
+  pullup_weighted:['Začni z plného visu, lopatky nejdřív dolů.','Brada nad hrazdu, bez švihu.','Spouštěj kontrolovaně.'],
+  pullup:['Z plného visu, lopatky dolů.','Brada nad hrazdu, nohy klidně.','Pomalé spouštění.'],
+  scap_pull:['Ruce zůstávají propnuté.','Jen stáhni lopatky dolů a tělo se mírně zvedne.','Chvíli podrž nahoře.'],
+  chest_to_bar:['Táhni lokty dolů a dozadu.','Hrudník (ne brada) se dotkne hrazdy.','Lehký záklon horní části těla.'],
+  archer_pullup:['Jedna ruka táhne, druhá je propnutá do strany.','Brada k ruce, která táhne.','Střídej strany.'],
+  dip:['Lopatky dolů, mírný předklon.','Dolů, dokud rameno není pod loktem.','Nahoře propnout.'],
+  ring_dip:['Kruhy drž u těla, ať se nerozjíždějí.','Nahoře vytoč dlaně mírně ven.','Pomalu dolů.'],
+  ring_row:['Tělo rovně jako prkno, boky nepadají.','Přitáhni kruhy k hrudníku, lokty podél těla.','Čím víc vodorovně, tím těžší.'],
+  tuck_fl_row:['Drž pozici skrčeného front leveru.','Přitáhni hrudník k hrazdě s rovnými zády.','Pomalu zpět.'],
+  hanging_leg_raise:['Bez švihu, lopatky aktivní.','Nohy nahoru aspoň do vodorovné polohy.','Pomalu dolů.'],
+  hollow_hold:['Bedra přitlačená k zemi.','Ruce a nohy natažené, kousek nad zemí.','Když se bedra zvednou, pokrč kolena.'],
+  arch_hold:['Na břiše, zvedni ruce, hrudník i nohy.','Hýždě zpevněné.','Hlava v prodloužení páteře.'],
+  compression_lift:['Sed s nataženýma nohama, ruce vedle kolen.','Zvedni propnuté nohy od země.','Trup vzpřímený.'],
+  side_plank:['Tělo v jedné rovině, boky nahoru.','Loket (nebo dlaň) pod ramenem.','Obě strany.'],
+  scap_pushup:['Ruce propnuté.','Jen spouštěj a vytlačuj lopatky.','Tělo rovně.'],
+  pseudo_planche_pushup:['Ruce u boků, prsty mírně ven.','Ramena před dlaněmi, tělo rovně.','Při bolesti zápěstí ubrat náklon.'],
+  planche_lean:['Propnuté ruce, lopatky vytlačené.','Nakloň ramena dopředu před dlaně.','Tělo zpevněné jako prkno.'],
+  pike_pushup:['Boky vysoko, tělo do obráceného V.','Hlava míří před dlaně (trojúhelník).','Lokty dozadu, ne do stran.'],
+  german_hang:['Pomalu a jen do příjemného protažení.','Ramena aktivní, nepadat do pasivního visu.','Ven ze stejné cesty.'],
+  skin_the_cat:['Pomalu, kolena k hrudníku.','Přetoč se do German hangu a zpět.','Bez švihu.'],
+  ring_support:['Ruce propnuté, kruhy u boků.','Lopatky dolů, tělo rovně.','Kruhy se nesmí třást ven.'],
+  rto_support:['Opora na kruzích s dlaněmi vytočenými ven.','Lokty propnuté, lopatky dolů.','Zátěž šlach – pomalu přidávat.'],
+  straight_arm_pulldown:['Ruce propnuté po celou dobu.','Táhni ze zad (lopatky dolů).','Pomalu zpět.'],
+  cross_pulldown:['Rovné ruce, lehká váha.','Stahuj do tvaru kříže.','Při bolesti lokte stop.'],
+  wrist_conditioning:['Krouživé pohyby, opora na dlaních dopředu, dozadu, do stran.','Lehké přenášení váhy.','Nic nesmí bolet.'],
+  band_dislocate:['Široký úchop gumy.','Propnuté ruce přes hlavu za záda a zpět.','Čím užší úchop, tím těžší.'],
+  cat_cow:['Na čtyřech.','Střídej kulatá a prohnutá záda.','Pomalu s dechem.'],
+  deep_squat_hold:['Paty na zemi, kolena ven.','Hrudník nahoru.','Uvolni se v pozici.'],
+  general_warmup:['Kolo, švihadlo nebo běh.','Lehce, ať se zahřeješ.',''],
+  pike_stretch:['Sed, nohy natažené.','Předklon z boků, záda rovně.','Dýchej, nehoupej se.'],
+  chest_shoulder_stretch:['Ruku opři o zeď nebo rám.','Pomalu se odvracej od zdi.','Obě strany.'],
+  forearm_stretch:['Na kolenou, dlaně na zem prsty k sobě.','Pomalu přenášej váhu dozadu.','Jen jemně.'],
+};
+const SKILL_TIPS = {
+  front_lever:['Ruce propnuté, lopatky stažené dolů a dozadu.','Záda vodorovně, boky v rovině s rameny.','Tlač hrazdu „dolů k bokům“.'],
+  back_lever:['Ruce propnuté, hrudník mírně dolů.','Tělo rovně, hýždě zpevněné.','Do polohy se spouštěj pomalu, žádné švihy.'],
+  planche:['Ruce propnuté, lopatky vytlačené (kulatá horní záda).','Ramena před dlaněmi.','Zápěstí rozcvič, při bolesti stop.'],
+  iron_cross:['Ruce propnuté, dlaně mírně ven.','Lopatky dolů, tělo zpevněné.','Jen s gumou, pomalu – šlachy potřebují čas.'],
+  muscle_up:['Výbušný tah k hrudníku až k pasu.','Rychle přetoč zápěstí nad hrazdu.','Doraz jako dip.'],
+  handstand:['Ruce na šíři ramen, prsty roztažené.','Tělo rovně, žebra dovnitř, špičky propnuté.','Balancuj prsty.'],
+  hspu:['Hlava míří před dlaně (trojúhelník).','Lokty dozadu, ne do stran.','Kontrolovaně dolů.'],
+  l_sit:['Ramena dolů (dlouhý krk), ruce propnuté.','Nohy natažené, špičky propnuté.','Zatlač dlaněmi do země.'],
+  human_flag:['Horní ruka táhne, spodní tlačí.','Ruce na šíři ramen nebo víc.','Boky zpevněné, tělo do roviny.'],
+  one_arm_pullup:['Druhá ruka nepomáhá (nebo jen podle úrovně).','Lopatka dolů, tělo nerotuje.','Pomalé spouštění, šetři lokty.'],
+};
+function tipsFor(it){
+  const L = it.refType === 'level' ? LEVEL[it.refId] : null;
+  const t = L ? (SKILL_TIPS[L.skillId] || []) : (TIPS[it.refId] || []);
+  return t.filter(Boolean);
+}
+const videoUrl = it => {
+  const L = it.refType === 'level' ? LEVEL[it.refId] : null;
+  const name = L ? L.name : (EX[it.refId]?.name || it.title);
+  return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' tutorial');
+};
+function howToHtml(it, open){
+  const tips = tipsFor(it);
+  return `<details class="howto" ${open ? 'open' : ''}><summary>Jak na to</summary>
+    ${tips.length ? `<ul class="lst">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <a class="btn ghost" style="min-height:40px" href="${videoUrl(it)}" target="_blank" rel="noopener">▶ Video (YouTube)</a></details>`;
+}
+
+/* =====================================================================
    FÁZE 2 + 3: týdenní plán, obrazovka Dnes, aktivní trénink, časovač pauz,
    úprava zátěže po tréninku (základ progrese)
    ===================================================================== */
@@ -1379,7 +1627,7 @@ function vActive(){
       <button class="btn primary block" data-act="sess-finish">Uložit trénink</button></div>`;
   } else if(it.refType === 'list'){
     card = `<div class="card cur"><span class="tag">${it.block === 'warmup' ? 'rozcvička' : 'zklidnění'}</span><h2 style="margin-top:6px">${esc(it.title)}</h2>
-      <ul class="lst">${it.list.map(x => `<li>${esc(x.text)}</li>`).join('')}</ul>
+      <div class="wlist">${it.list.map(x => `<div class="wl">${figSvg(FIG[x.exerciseId], 'fig sm')}<span>${esc(x.text)}</span></div>`).join('')}</div>
       ${it.block === 'warmup' && s.type === 'A' ? '<p class="small muted">Zápěstí poctivě – chrání je při planche a stojce.</p>' : ''}
       <button class="btn primary block" data-act="list-done">Hotovo ✓</button></div>`;
   } else card = setCard(it);
@@ -1424,6 +1672,8 @@ function setCard(it){
     <div class="between"><span class="tag">${blockName}</span>${it.est ? EST : ''}</div>
     <h2 style="margin:6px 0 0">${esc(it.title)}</h2>
     <p class="small muted">${esc(it.sub || '')}${it.extra ? ' · ' + esc(it.extra) : ''}${it.crit ? ' · postup: ' + esc(it.crit) : ''}</p>
+    <div class="figbox">${figSvg(figFor(it.refType, it.refId))}</div>
+    ${howToHtml(it, false)}
     ${it.warning && k === 0 ? `<div class="note bad small">${esc(it.warning)}</div>` : ''}
     <div class="target"><span>${label}</span><b>${esc(targetText(it, t))}</b></div>
     <div class="inputs">${inputs}</div>
@@ -1890,7 +2140,7 @@ function settingsCard(){
     <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.0.3</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.1.0</p>
   </div>`;
 }
 

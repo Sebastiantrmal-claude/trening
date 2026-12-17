@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trénink">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Trénink</title>
+<style>
+:root{
+  --bg:#0f1115; --card:#181b22; --card2:#20242d; --line:#2b303b;
+  --text:#e9ecf1; --muted:#9aa3b2; --accent:#ff8a3d; --accent2:#78c8ff;
+  --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --r:16px; --tap:52px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:26px;margin:8px 0 4px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:17px;margin:0}
+p{margin:6px 0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.card.off{opacity:.55}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=number],input[type=text],select,textarea{
+  width:100%;min-height:var(--tap);background:var(--card2);color:var(--text);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;font-family:inherit}
+textarea{min-height:80px;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);
+  padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);
+  font-size:17px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1208}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:52px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--accent2);border-color:var(--accent2);color:#06202f}
+.chip.onA{background:var(--accent2);border-color:var(--accent2);color:#06202f}
+.chip.onB{background:var(--accent);border-color:var(--accent);color:#1a1208}
+.toggle{position:relative;width:62px;height:36px;flex:0 0 62px;border-radius:999px;background:var(--line);border:0;cursor:pointer}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.15s}
+.toggle.on{background:var(--ok)} .toggle.on::after{left:30px}
+.est{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;color:#1b1400;background:var(--warn);
+  border-radius:6px;padding:1px 6px;vertical-align:middle;margin-left:4px}
+.note{border-left:3px solid var(--warn);padding:8px 10px;background:#2a2412;border-radius:8px;font-size:14px;margin:8px 0}
+.note.bad{border-color:var(--bad);background:#2c1717}
+.note.info{border-color:var(--accent2);background:#13212b}
+.result{display:flex;gap:10px;margin-top:10px}
+.result>div{flex:1;background:var(--card2);border-radius:12px;padding:10px}
+.result b{display:block;font-size:22px}
+.result span{font-size:12px;color:var(--muted)}
+.steps{display:flex;gap:6px;margin:6px 0 14px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.steps i.done{background:var(--accent)}
+.footer{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--bg) 30%)}
+.footer .inner{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.footer .inner .btn{flex:1}
+.footer .inner .btn.ghost{flex:0 0 auto}
+.ladder{display:flex;gap:4px;margin:10px 0 4px}
+.ladder i{flex:1;height:10px;border-radius:4px;background:var(--line)}
+.ladder i.m{background:var(--ok)} .ladder i.p{background:var(--warn)}
+.day{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border:0}
+.day b{width:34px}
+.day .chips{flex:1;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#2b3340;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;z-index:50;max-width:90%;
+  box-shadow:0 8px 30px #0008}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.modal .sheet{background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  width:100%;max-width:560px}
+.modal .sheet .btn{margin-top:10px}
+.hero{text-align:center;padding:30px 0 10px}
+.hero .logo{font-size:56px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--muted);margin-right:4px}
+.tag.p1{background:var(--accent);color:#1a1208}
+.tag.p2{background:var(--accent2);color:#06202f}
+.tag.p3{background:#a78bfa;color:#160b33}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<script>
+'use strict';
+/* =====================================================================
+   TRÉNINK – fáze 1: datový model + úvodní dotazník
+   Datový model a katalog podle navrh/datovy-model.md a navrh/katalog-cviku.json.
+   Katalog se vkládá skriptem app/tools/embed_catalog.py – NEUPRAVOVAT RUČNĚ.
+   ===================================================================== */
+const CATALOG = /*@@CATALOG*/{"catalogVersion":1,"_poznamka":"První verze katalogu (17. 12. 2026). Všechna čísla (kritéria, rozsahy, pauzy, odhady času) jsou návrh k odsouhlasení. Položky s \"estimate\": true jsou slabší odhady, které chci s tebou probrat. ID jsou stabilní – uživatelská data se na ně odkazují, proto se nikdy nepřejmenovávají, jen přidávají nebo označují \"deprecated\".","measureTypes":{"weight_reps":"Váha činky (kg) × opakování","added_weight_reps":"Přidaná váha k tělesné (kg) × opakování; pro 1RM se počítá tělesná + přidaná","reps":"Opakování vlastní vahou","reps_per_side":"Opakování na každou stranu","hold":"Výdrž v sekundách","hold_per_side":"Výdrž v sekundách na každou stranu","assisted_reps":"Opakování s gumou (assist: heavy | medium | light)","assisted_hold":"Výdrž s gumou (assist: heavy | medium | light)","negative_reps":"Negativní opakování, cílová délka spouštění v sekundách","time":"Čas v minutách (rozcvička, zklidnění)"},"restProfiles":{"heavy":{"label":"Těžká síla (1–5 opak.)","minSec":180,"maxSec":240,"defaultSec":180},"volume":{"label":"Síla / objem (6–12 opak.)","minSec":90,"maxSec":120,"defaultSec":105},"skill":{"label":"Kalistenické dovednosti","minSec":120,"maxSec":180,"defaultSec":150},"accessory":{"label":"Doplňkové cviky","minSec":60,"maxSec":90,"defaultSec":75},"none":{"label":"Bez pauzy (rozcvička)","minSec":0,"maxSec":30,"defaultSec":15}},"_restRule":"Silové cviky: pokud je spodní hranice rozsahu opakování ≤ 5 → heavy, jinak volume. Kalistenické úrovně → skill. Doplňky → accessory.","setDurationEstimates":{"_poznamka":"Odhad trvání jedné série bez pauzy, pro výpočet délky tréninku.","estimate":true,"weight_reps_perRepSec":4,"weight_reps_setupSec":20,"reps_perRepSec":3,"hold_overheadSec":15,"warmupRampSetsMain":4,"warmupRampSetSec":60},"exercises":[{"id":"squat","name":"Back squat","nameCs":"Dřep s činkou","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"squat","equipment":["barbell","rack"],"incrementKg":5,"risk":["knees","lower_back"]},{"id":"deadlift","name":"Deadlift","nameCs":"Mrtvý tah","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"hinge","equipment":["barbell"],"incrementKg":5,"risk":["lower_back"]},{"id":"bench","name":"Bench press","nameCs":"Bench press","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_h","equipment":["barbell","bench"],"incrementKg":2.5,"risk":["shoulders"]},{"id":"ohp","name":"Overhead press","nameCs":"Tlak nad hlavu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["barbell","rack"],"incrementKg":2.5,"risk":["shoulders","lower_back"]},{"id":"dip_weighted","name":"Weighted dip","nameCs":"Dipy s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["parallel_bars","dip_belt"],"incrementKg":2.5,"risk":["shoulders","elbows"]},{"id":"pullup_weighted","name":"Weighted pull-up","nameCs":"Shyby s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"pull_v","equipment":["bar","dip_belt"],"incrementKg":2.5,"risk":["elbows"]},{"id":"row_barbell","name":"Barbell row","nameCs":"Přítahy s činkou v předklonu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"pull_h","equipment":["barbell"],"incrementKg":2.5,"risk":["lower_back"],"deprecated":true,"_poznamka":"Ze základního plánu vyřazeno (17. 12. 2026): „přítahy“ v zadání = shyby se závažím na pásu (pullup_weighted). ID zůstává kvůli stabilitě."},{"id":"hanging_leg_raise","name":"Hanging leg raise","nameCs":"Zvedání nohou ve visu","category":"accessory","measure":"reps","pattern":"core","equipment":["bar"]},{"id":"hollow_hold","name":"Hollow body hold","nameCs":"Hollow body výdrž","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"arch_hold","name":"Arch hold","nameCs":"Arch výdrž (superman)","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"compression_lift","name":"Seated compression lift","nameCs":"Zvedání nohou v sedu (komprese)","category":"accessory","measure":"reps","pattern":"core","equipment":[]},{"id":"side_plank","name":"Side plank","nameCs":"Boční plank","category":"accessory","measure":"hold_per_side","pattern":"core","equipment":[]},{"id":"pullup","name":"Pull-up","nameCs":"Shyby (vlastní vaha)","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"chest_to_bar","name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"archer_pullup","name":"Archer pull-up","nameCs":"Lukostřelecké shyby","category":"accessory","measure":"reps_per_side","pattern":"pull_v","equipment":["bar"]},{"id":"dip","name":"Dip","nameCs":"Dipy (vlastní vaha)","category":"accessory","measure":"reps","pattern":"push_v","equipment":["parallel_bars"]},{"id":"ring_row","name":"Ring row","nameCs":"Přítahy na kruzích","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["rings"]},{"id":"tuck_fl_row","name":"Tuck front lever row","nameCs":"Přítahy ve skrčeném front leveru","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["bar","rings"]},{"id":"scap_pull","name":"Scapula pull-up","nameCs":"Lopatkové shyby","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"scap_pushup","name":"Scapula push-up","nameCs":"Lopatkové kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[]},{"id":"pseudo_planche_pushup","name":"Pseudo planche push-up","nameCs":"Pseudo planche kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[],"risk":["wrists"]},{"id":"planche_lean","name":"Planche lean","nameCs":"Planche lean (předklon v opoře)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":[],"risk":["wrists","elbows"]},{"id":"german_hang","name":"German hang","nameCs":"German hang","category":"accessory","measure":"hold","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders","biceps_tendon"]},{"id":"skin_the_cat","name":"Skin the cat","nameCs":"Skin the cat","category":"accessory","measure":"reps","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders"]},{"id":"ring_support","name":"Ring support hold","nameCs":"Opora na kruzích","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"]},{"id":"rto_support","name":"RTO support hold","nameCs":"Opora na kruzích s vytočením (RTO)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"],"risk":["elbows","biceps_tendon"]},{"id":"ring_dip","name":"Ring dip","nameCs":"Dipy na kruzích","category":"accessory","measure":"reps","pattern":"push_v","equipment":["rings"],"risk":["shoulders"]},{"id":"pike_pushup","name":"Pike push-up","nameCs":"Pike kliky","category":"accessory","measure":"reps","pattern":"push_v","equipment":[]},{"id":"straight_arm_pulldown","name":"Straight-arm pulldown","nameCs":"Stahování s rovnými pažemi (kladka/guma)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_pull","equipment":["cable","band"]},{"id":"cross_pulldown","name":"Cable iron cross pulldown","nameCs":"Kladka – stahování do kříže (rovné paže)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_push","equipment":["cable"],"risk":["elbows","biceps_tendon"],"estimate":true,"_otazka":"Máš v posilovně dvojitou kladku (crossover)?"},{"id":"wrist_conditioning","name":"Wrist conditioning","nameCs":"Průprava zápěstí","category":"warmup","measure":"time","pattern":"mobility","equipment":[]},{"id":"band_dislocate","name":"Band dislocates","nameCs":"Přetáčení s gumou","category":"warmup","measure":"reps","pattern":"mobility","equipment":["band"]},{"id":"cat_cow","name":"Cat-cow","nameCs":"Kočka–kráva","category":"warmup","measure":"reps","pattern":"mobility","equipment":[]},{"id":"deep_squat_hold","name":"Deep squat hold","nameCs":"Výdrž v hlubokém dřepu","category":"warmup","measure":"hold","pattern":"mobility","equipment":[]},{"id":"general_warmup","name":"General warm-up","nameCs":"Obecné zahřátí (kolo, švihadlo…)","category":"warmup","measure":"time","pattern":"cardio","equipment":[]},{"id":"pike_stretch","name":"Pike stretch","nameCs":"Protažení v předklonu (pike)","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"chest_shoulder_stretch","name":"Chest & shoulder stretch","nameCs":"Protažení hrudníku a ramen","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"forearm_stretch","name":"Forearm stretch","nameCs":"Protažení předloktí","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]}],"strengthPlan":{"_poznamka":"Výchozí rozsahy pro dvojitou progresi. Session B1 a B2 se střídají. B1 má jako vodorovný tah přítahy na kruzích (doplněk, 3×8–12, pauza accessory).","lifts":{"squat":{"sets":3,"repMin":5,"repMax":8},"bench":{"sets":3,"repMin":5,"repMax":8},"deadlift":{"sets":3,"repMin":4,"repMax":6,"estimate":true},"ohp":{"sets":3,"repMin":5,"repMax":8},"dip_weighted":{"sets":3,"repMin":6,"repMax":10},"pullup_weighted":{"sets":3,"repMin":5,"repMax":8}},"templates":{"B1":{"main":["squat","bench"],"accessories":["ring_row","dip_weighted"]},"B2":{"main":["deadlift","ohp"],"accessories":["pullup_weighted","hanging_leg_raise"]}},"warmup":["general_warmup","band_dislocate","cat_cow","deep_squat_hold"],"cooldown":["chest_shoulder_stretch","pike_stretch"]},"calisthenicsPlan":{"_poznamka":"Výběr dovedností do tréninku A: viz pravidla v datovy-model.md, kap. 4.5.","maxSkillsPerSession":3,"maxHighStressSkillsPerSession":1,"warmup":["general_warmup","wrist_conditioning","band_dislocate","scap_pull","scap_pushup"],"cooldown":["forearm_stretch","chest_shoulder_stretch","pike_stretch"],"templates":{"A1":{"focus":"pull","skills":"až 2 dovednosti se slot=pull + 1 se slot=other"},"A2":{"focus":"push","skills":"až 2 dovednosti se slot=push + 1 se slot=other"},"handstandPractice":"5 min stojky na konci rozcvičky v každém tréninku A"}},"stressRules":{"_poznamka":"Kolik po sobě jdoucích tréninků se splněným kritériem je potřeba a minimální doba na úrovni. Přísnější pro planche a iron cross (šlachy, lokty).","normal":{"sessionsToPass":2,"minWeeksOnLevel":0,"maxHoldIncreasePerSessionSec":2},"high":{"sessionsToPass":3,"minWeeksOnLevel":3,"maxHoldIncreasePerSessionSec":1,"estimate":true},"very_high":{"sessionsToPass":3,"minWeeksOnLevel":6,"maxHoldIncreasePerSessionSec":1,"mandatoryPrep":true,"estimate":true}},"skills":[{"id":"front_lever","name":"Front lever","nameCs":"Front lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","levels":[{"id":"fl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":8},{"exerciseId":"hollow_hold","sets":1,"hold":30}]},"support":["scap_pull","hollow_hold","ring_row"]},{"id":"fl.tuck","order":1,"name":"Tuck front lever","nameCs":"Skrčený front lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown","hollow_hold"]},{"id":"fl.adv_tuck","order":2,"name":"Advanced tuck front lever","nameCs":"Pokročilý skrčený FL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.one_leg","order":3,"name":"One-leg front lever","nameCs":"FL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.straddle","order":4,"name":"Straddle front lever","nameCs":"FL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["straight_arm_pulldown","pullup_weighted"]},{"id":"fl.full","order":5,"name":"Full front lever","nameCs":"Plný front lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"fl_full"}],"assistOptions":["band"],"negativeExerciseNote":"Negativy: spouštění ze shybu do FL dané úrovně (5 s)."},{"id":"back_lever","name":"Back lever","nameCs":"Back lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","warning":"Zatěžuje šlachu bicepsu a přední rameno. Začínat German hangem, žádné švihy do polohy.","levels":[{"id":"bl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"german_hang","sets":3,"hold":15},{"exerciseId":"skin_the_cat","sets":1,"reps":5}]},"support":["german_hang","skin_the_cat","arch_hold"]},{"id":"bl.tuck","order":1,"name":"Tuck back lever","nameCs":"Skrčený back lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang","skin_the_cat"]},{"id":"bl.adv_tuck","order":2,"name":"Advanced tuck back lever","nameCs":"Pokročilý skrčený BL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang"]},{"id":"bl.one_leg","order":3,"name":"One-leg back lever","nameCs":"BL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.straddle","order":4,"name":"Straddle back lever","nameCs":"BL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.full","order":5,"name":"Full back lever","nameCs":"Plný back lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"bl_full"}]},{"id":"planche","name":"Planche","nameCs":"Planche","pattern":"straight_arm_push","stress":"high","slot":"push","warning":"Vysoké zatížení zápěstí, loktů a šlachy bicepsu. Pomalý postup, povinná průprava zápěstí v každé rozcvičce. Při bolesti loktů/zápěstí appka úroveň nepouští dál a nabídne vynechání.","levels":[{"id":"pl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"planche_lean","sets":3,"hold":20},{"exerciseId":"pseudo_planche_pushup","sets":3,"reps":8},{"exerciseId":"dip","sets":1,"reps":15}]},"support":["planche_lean","pseudo_planche_pushup","scap_pushup","wrist_conditioning"]},{"id":"pl.tuck","order":1,"name":"Tuck planche","nameCs":"Skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.adv_tuck","order":2,"name":"Advanced tuck planche","nameCs":"Pokročilá skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.straddle","order":3,"name":"Straddle planche","nameCs":"Planche v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["planche_lean","pseudo_planche_pushup"],"estimate":true,"_poznamka":"Skok adv. tuck → straddle je velký; možná vložit half-lay / one-leg."},{"id":"pl.full","order":4,"name":"Full planche","nameCs":"Plná planche","measure":"hold","criterion":{"sets":3,"hold":8},"badge":"pl_full","estimate":true}],"assistOptions":["band"]},{"id":"iron_cross","name":"Iron cross","nameCs":"Iron cross (kříž)","pattern":"straight_arm_push","stress":"very_high","slot":"push","warning":"Nejrizikovější dovednost v katalogu (šlacha bicepsu, lokty, ramena). Odemyká se až po průpravě, postup jen s gumou a velmi pomalu. Žádné maximální pokusy bez gumy mimo test.","prerequisites":{"skills":[{"skillId":"back_lever","minLevel":"bl.adv_tuck"}],"estimate":true},"levels":[{"id":"ic.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"ring_support","sets":3,"hold":30},{"exerciseId":"rto_support","sets":3,"hold":20},{"exerciseId":"ring_dip","sets":3,"reps":10}]},"support":["ring_support","rto_support","ring_dip","cross_pulldown"]},{"id":"ic.rto_60","order":1,"name":"RTO support 3×30 s + cable cross","nameCs":"RTO opora 3×30 s","measure":"hold","exerciseId":"rto_support","criterion":{"sets":3,"hold":30},"support":["cross_pulldown"]},{"id":"ic.band_heavy","order":2,"name":"Band-assisted cross (heavy band)","nameCs":"Kříž se silnou gumou","measure":"assisted_hold","assist":"heavy","criterion":{"sets":3,"hold":10},"support":["cross_pulldown","rto_support"]},{"id":"ic.band_medium","order":3,"name":"Band-assisted cross (medium band)","nameCs":"Kříž se střední gumou","measure":"assisted_hold","assist":"medium","criterion":{"sets":3,"hold":10},"support":["cross_pulldown"]},{"id":"ic.band_light","order":4,"name":"Band-assisted cross (light band)","nameCs":"Kříž se slabou gumou","measure":"assisted_hold","assist":"light","criterion":{"sets":3,"hold":8},"support":["cross_pulldown"]},{"id":"ic.full","order":5,"name":"Iron cross","nameCs":"Plný kříž","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"ic_full","estimate":true}],"estimate":true},{"id":"muscle_up","name":"Muscle-up","nameCs":"Muscle-up","pattern":"pull_push","stress":"normal","slot":"pull","levels":[{"id":"mu.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":10},{"exerciseId":"dip","sets":1,"reps":12}]},"support":["pullup","dip","chest_to_bar"]},{"id":"mu.c2b","order":1,"name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","measure":"reps","exerciseId":"chest_to_bar","criterion":{"sets":3,"reps":5}},{"id":"mu.negative","order":2,"name":"Muscle-up negative","nameCs":"Negativní muscle-up","measure":"negative_reps","eccentricSec":5,"criterion":{"sets":3,"reps":3}},{"id":"mu.band","order":3,"name":"Band-assisted muscle-up","nameCs":"Muscle-up s gumou","measure":"assisted_reps","assist":"medium","criterion":{"sets":3,"reps":3}},{"id":"mu.bar_single","order":4,"name":"Strict bar muscle-up","nameCs":"Muscle-up na hrazdě (1)","measure":"reps","criterion":{"sets":3,"reps":1}},{"id":"mu.bar_3","order":5,"name":"Bar muscle-up ×3","nameCs":"Muscle-up na hrazdě 3×3","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_bar"},{"id":"mu.rings","order":6,"name":"Ring muscle-up","nameCs":"Muscle-up na kruzích","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_rings","estimate":true}]},{"id":"handstand","name":"Handstand","nameCs":"Stojka","pattern":"balance","stress":"normal","slot":"warmup","practiceInWarmup":true,"levels":[{"id":"hs.wall_chest","order":1,"name":"Chest-to-wall handstand","nameCs":"Stojka čelem ke zdi","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.wall_60","order":2,"name":"Chest-to-wall 60 s","nameCs":"Stojka u zdi 60 s","measure":"hold","criterion":{"sets":2,"hold":60}},{"id":"hs.toe_pulls","order":3,"name":"Wall toe pulls","nameCs":"Odlepování od zdi","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_10","order":4,"name":"Freestanding handstand 10 s","nameCs":"Volná stojka 10 s","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_30","order":5,"name":"Freestanding handstand 30 s","nameCs":"Volná stojka 30 s","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.free_60","order":6,"name":"Freestanding handstand 60 s","nameCs":"Volná stojka 60 s","measure":"hold","criterion":{"sets":1,"hold":60},"badge":"hs_60"}]},{"id":"hspu","name":"Handstand push-up","nameCs":"Kliky ve stojce","pattern":"push_v","stress":"normal","slot":"push","prerequisites":{"skills":[{"skillId":"handstand","minLevel":"hs.wall_60"}]},"levels":[{"id":"hspu.pike","order":1,"name":"Pike push-up","nameCs":"Pike kliky","measure":"reps","exerciseId":"pike_pushup","criterion":{"sets":3,"reps":10}},{"id":"hspu.elevated_pike","order":2,"name":"Elevated pike push-up","nameCs":"Pike kliky s nohama na bedně","measure":"reps","criterion":{"sets":3,"reps":8}},{"id":"hspu.wall_negative","order":3,"name":"Wall HSPU negative","nameCs":"Negativní kliky ve stojce u zdi","measure":"negative_reps","eccentricSec":4,"criterion":{"sets":3,"reps":5}},{"id":"hspu.wall","order":4,"name":"Wall HSPU","nameCs":"Kliky ve stojce u zdi","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.wall_deficit","order":5,"name":"Deficit wall HSPU","nameCs":"Kliky ve stojce u zdi s deficitem","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.free","order":6,"name":"Freestanding HSPU","nameCs":"Volné kliky ve stojce","measure":"reps","criterion":{"sets":3,"reps":1},"badge":"hspu_free","estimate":true}]},{"id":"l_sit","name":"L-sit / V-sit","nameCs":"L-sed / V-sed","pattern":"compression","stress":"normal","slot":"other","levels":[{"id":"ls.tuck","order":1,"name":"Tuck L-sit","nameCs":"Skrčený L-sed","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.one_leg","order":2,"name":"One-leg L-sit","nameCs":"L-sed s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.l_sit","order":3,"name":"L-sit","nameCs":"L-sed","measure":"hold","criterion":{"sets":3,"hold":20},"support":["compression_lift","pike_stretch"],"badge":"l_sit_20"},{"id":"ls.l_sit_30","order":4,"name":"L-sit 30 s","nameCs":"L-sed 30 s","measure":"hold","criterion":{"sets":2,"hold":30}},{"id":"ls.high_l","order":5,"name":"High L-sit (45°)","nameCs":"Vysoký L-sed (45°)","measure":"hold","criterion":{"sets":3,"hold":10},"support":["compression_lift","pike_stretch"],"estimate":true},{"id":"ls.v_sit","order":6,"name":"V-sit","nameCs":"V-sed","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"v_sit","estimate":true}]},{"id":"human_flag","name":"Human flag","nameCs":"Human flag (vlajka)","pattern":"lateral","stress":"normal","slot":"other","equipmentNote":"Potřebuje svislou tyč / žebřiny / stojan. Ověřit vybavení.","estimate":true,"levels":[{"id":"hf.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"side_plank","sets":1,"hold":45},{"exerciseId":"pullup","sets":1,"reps":8}]},"support":["side_plank"]},{"id":"hf.vertical","order":1,"name":"Vertical flag","nameCs":"Svislá vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.tuck","order":2,"name":"Tuck flag","nameCs":"Skrčená vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.adv_tuck","order":3,"name":"Advanced tuck / one-leg flag","nameCs":"Vlajka s jednou nohou","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.straddle","order":4,"name":"Straddle flag","nameCs":"Vlajka v roznožení","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.full","order":5,"name":"Full human flag","nameCs":"Plná vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":5},"badge":"hf_full"}]},{"id":"one_arm_pullup","name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","pattern":"pull_v","stress":"high","slot":"pull","warning":"Velká zátěž lokte (vnitřní epikondyl) a šlachy bicepsu. Nekombinovat ve stejném tréninku s těžkými shyby s váhou.","prerequisites":{"strength":[{"exerciseId":"pullup_weighted","addedKgOfBodyweight":0.3,"reps":5}],"estimate":true},"levels":[{"id":"oap.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":12}]},"support":["pullup_weighted","scap_pull"]},{"id":"oap.archer","order":1,"name":"Archer pull-up","nameCs":"Lukostřelecké shyby","measure":"reps_per_side","exerciseId":"archer_pullup","criterion":{"sets":3,"reps":3}},{"id":"oap.negative","order":2,"name":"One-arm negative","nameCs":"Negativní shyb na jedné ruce","measure":"negative_reps","eccentricSec":5,"perSide":true,"criterion":{"sets":3,"reps":2}},{"id":"oap.assisted","order":3,"name":"Assisted one-arm pull-up","nameCs":"Shyb na jedné ruce s dopomocí (ručník/guma)","measure":"assisted_reps","assist":"light","perSide":true,"criterion":{"sets":3,"reps":3}},{"id":"oap.single","order":4,"name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","measure":"reps","perSide":true,"criterion":{"sets":3,"reps":1},"badge":"oap"}]}],"_platforma":{"device":"iPhone (iOS, PWA z plochy)","vibration":false,"_poznamka":"Na iOS nefunguje navigator.vibrate – konec pauzy hlásit zvukem (Web Audio) a vizuálně."}}/*CATALOG@@*/;
+
+const APP_ID = 'treningapp';
+const SCHEMA_VERSION = 1;
+const DB_NAME = 'treningapp';
+const DB_VERSION = 1;
+const KEY_DRAFT = 'treningapp.onboardingDraft';
+const SINGLETON_KEY = 'main';
+// store -> keyPath (null = singleton pod klíčem 'main')
+const STORES = {
+  meta:null, profile:null, settings:null,
+  liftState:'exerciseId', skillState:'skillId',
+  sessions:'id', sets:'id', records:'id',
+  bodyweightLog:'date', xpLog:'id', badges:'badgeId', bosses:'cycleIndex',
+};
+const SINGLETONS = ['meta','profile','settings'];
+
+/* ---------- Katalog ---------- */
+const EX = Object.fromEntries(CATALOG.exercises.map(e => [e.id, e]));
+const SKILLS = CATALOG.skills.map(s => ({ ...s, levels: s.levels.slice().sort((a,b) => a.order - b.order) }));
+const SKILL = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+const LEVEL = {}; SKILLS.forEach(s => s.levels.forEach((l, i) => LEVEL[l.id] = { ...l, skillId:s.id, idx:i }));
+const PLAN_LIFTS = CATALOG.strengthPlan.lifts;
+const LIFT_IDS = Object.keys(PLAN_LIFTS).filter(id => EX[id] && !EX[id].deprecated);
+const exName = id => EX[id]?.nameCs || id;
+
+const LIMIT_AREAS = [
+  { id:'elbows', name:'Lokty' }, { id:'wrists', name:'Zápěstí' }, { id:'shoulders', name:'Ramena' },
+  { id:'biceps_tendon', name:'Šlacha bicepsu' }, { id:'lower_back', name:'Bedra' }, { id:'knees', name:'Kolena' },
+];
+// Které klouby zatěžují dovednosti (cviky to mají v katalogu jako exercise.risk)
+const SKILL_RISK = {
+  front_lever:['shoulders','lower_back'], back_lever:['shoulders','biceps_tendon','elbows'],
+  planche:['wrists','elbows','biceps_tendon','shoulders'], iron_cross:['biceps_tendon','elbows','shoulders'],
+  muscle_up:['elbows','shoulders','wrists'], handstand:['wrists','shoulders'], hspu:['wrists','shoulders','elbows'],
+  l_sit:['wrists'], human_flag:['shoulders','elbows'], one_arm_pullup:['elbows','biceps_tendon'],
+};
+const BANDS = [{id:'heavy',n:'silná'},{id:'medium',n:'střední'},{id:'light',n:'slabá'}];
+const DAYS = [
+  {id:'mon',s:'Po'},{id:'tue',s:'Út'},{id:'wed',s:'St'},{id:'thu',s:'Čt'},{id:'fri',s:'Pá'},{id:'sat',s:'So'},{id:'sun',s:'Ne'}];
+
+// ODHAD: v dotazníku se zadává jedna nejlepší série, kritérium je ale např. 3× 10 s.
+// Úroveň beru jako zvládnutou, když nejlepší série ≥ 1,5× cílové hodnoty kritéria.
+const PASS_FACTOR = 1.5;
+// ODHAD (kap. 4.3): start uvnitř úrovně na ~70 % nejlepšího výkonu, 4 série
+const START_PCT = 0.7, START_SETS = 4;
+
+/* =====================================================================
+   VÝPOČTY
+   ===================================================================== */
+function epley(load, reps){
+  if(!(load > 0) || !(reps > 0)) return null;
+  return reps === 1 ? load : load * (1 + reps / 30);
+}
+const roundDown = (x, step=2.5) => Math.floor(x / step + 1e-9) * step;
+const round1 = x => Math.round(x * 10) / 10;
+const fmt = (x, d=1) => (x == null || x === '' || isNaN(x)) ? '–' : (Math.round(x * 10**d) / 10**d).toLocaleString('cs-CZ');
+const isAdded = id => EX[id].measure === 'added_weight_reps';
+
+// Silový cvik: odhad 1RM (Epley) + startovní pracovní váha (kap. 5 návrhu)
+function calcLift(id, e, bw){
+  if(!e || !e.enabled) return null;
+  const pl = PLAN_LIFTS[id], added = isAdded(id);
+  const w = Number(e.weight), r = Number(e.reps);
+  if(added && !(bw > 0)) return { error:'Vyplň tělesnou váhu – u cviku se závažím se 1RM počítá z celkové zátěže.' };
+  if(!(r >= 1)) return { error:'Zadej počet opakování.' };
+  if(r > 12) return { error:'Max. 12 opakování – nad tím je Epleyho vzorec nepřesný. Zadej těžší váhu na méně opakování.' };
+  if(!(w >= 0) || (!added && !(w > 0))) return { error:'Zadej váhu.' };
+  const load = added ? bw + w : w;
+  const e1 = epley(load, r);
+  const workTotal = e1 / (1 + (pl.repMin + 2) / 30);
+  let work = roundDown(added ? workTotal - bw : workTotal);
+  const notes = [];
+  if(added && work <= 0){ work = 0; notes.push('Start bez závaží – nejdřív dosáhni horní hranice rozsahu jen s vlastní vahou.'); }
+  return { e1rmTotal:e1, e1rmAdded: added ? e1 - bw : null, work, sets:pl.sets, repMin:pl.repMin, repMax:pl.repMax,
+           incrementKg: EX[id].incrementKg, added, notes };
+}
+
+const critValue = L => L.criterion.hold ?? L.criterion.reps;
+const metricOf = L => L.criterion.hold != null ? 'hold' : 'reps';
+const passValue = L => Math.ceil(critValue(L) * PASS_FACTOR);
+function critText(L){
+  if(L.gate) return L.criterion.all.map(c => `${c.sets > 1 ? c.sets + '× ' : ''}${c.hold != null ? c.hold + ' s' : c.reps + ' opak.'} ${exName(c.exerciseId)}`).join(' + ');
+  const c = L.criterion, side = /per_side/.test(L.measure) || L.perSide ? ' na stranu' : '';
+  return `${c.sets}× ${c.hold != null ? c.hold + ' s' : c.reps + (c.reps === 1 ? ' opak.' : ' opak.')}${side}`;
+}
+function levelExtra(L){
+  const x = [];
+  if(L.assist) x.push('guma ' + (BANDS.find(b => b.id === L.assist)?.n || L.assist));
+  if(L.eccentricSec) x.push(`spouštění ${L.eccentricSec} s`);
+  return x.join(', ');
+}
+
+// Podmínky vstupu do dovednosti (prerequisites) – vyhodnocení z odpovědí dotazníku
+function prereqCheck(skill, ans, evals){
+  const p = skill.prerequisites; if(!p) return { ok:true };
+  const fails = [];
+  for(const r of p.skills || []){
+    const ev = evals[r.skillId]; const need = LEVEL[r.minLevel];
+    if(!ev || ev.masteredIdx < need.idx) fails.push(`${SKILL[r.skillId].nameCs}: zvládnout „${need.nameCs}“`);
+  }
+  for(const r of p.strength || []){
+    const bw = Number(ans.bodyweightKg), e = ans.lifts[r.exerciseId];
+    const c = calcLift(r.exerciseId, e, bw);
+    const needAdded = round1(bw * r.addedKgOfBodyweight);
+    const load = bw + needAdded;
+    const repsAt = c && !c.error ? (c.e1rmTotal / load - 1) * 30 : 0;
+    if(!(repsAt >= r.reps - 1e-9)) fails.push(`${exName(r.exerciseId)}: +${fmt(needAdded)} kg × ${r.reps}`);
+  }
+  return { ok: !fails.length, text: fails.join('; '), estimate: !!p.estimate };
+}
+
+// Vyhodnotí odpověď u jedné dovednosti
+function evalSkill(skill, a){
+  const lv = skill.levels, gateIdx = lv.findIndex(l => l.gate);
+  let mastered = -1, best = null, bestLevelId = null;
+  if(a.choice === 'gate') mastered = gateIdx;
+  else if(a.choice && a.choice !== 'none' && LEVEL[a.choice]){
+    const L = LEVEL[a.choice]; best = Number(a.value) || 0; bestLevelId = L.id;
+    mastered = best >= passValue(L) ? L.idx : L.idx - 1;
+  }
+  const complete = mastered === lv.length - 1;
+  const currentIdx = complete ? mastered : mastered + 1;
+  return { masteredIdx:mastered, currentIdx, complete, best, bestLevelId };
+}
+function evalAllSkills(ans){
+  const evals = {};
+  for(const s of SKILLS) evals[s.id] = evalSkill(s, ans.skills[s.id]);
+  for(const s of SKILLS){ const pc = prereqCheck(s, ans, evals); evals[s.id].locked = !pc.ok; evals[s.id].prereq = pc; }
+  return evals;
+}
+
+function validateDays(days){
+  const seq = DAYS.map(d => days[d.id]).filter(Boolean);
+  const a = seq.filter(t => t === 'A').length, b = seq.filter(t => t === 'B').length;
+  if(a !== 2 || b !== 2) return [`Potřebuješ 2× kalisteniku (A) a 2× sílu (B). Teď máš ${a}× A a ${b}× B.`];
+  for(let i = 0; i < seq.length; i++)
+    if(seq[i] === seq[(i+1) % seq.length]) return ['Dva tréninky stejného typu jdou po sobě (počítá se i přechod Ne → Po). Typy se musí střídat A–B–A–B.'];
+  return [];
+}
+
+/* =====================================================================
+   SESTAVENÍ DAT Z DOTAZNÍKU
+   ===================================================================== */
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const today = () => new Date().toISOString().slice(0,10);
+function nextMonday(){
+  const d = new Date(); const add = (8 - d.getDay()) % 7; d.setDate(d.getDate() + add); return d.toISOString().slice(0,10);
+}
+
+function emptyAnswers(){
+  return {
+    bodyweightKg: 76, heightCm: 180,
+    limitations: {}, limitationsNote: '',
+    microplates: false, bands: {},
+    days: { mon:'A', tue:'B', wed:null, thu:'A', fri:'B', sat:null, sun:null },
+    lifts: Object.fromEntries(LIFT_IDS.map(id => [id, { enabled:true, weight:'', reps:'' }])),
+    skills: Object.fromEntries(SKILLS.map(s => [s.id, { choice:'none', value:'', priority:0 }])),
+  };
+}
+
+// Vrátí nové záznamy pro store podle odpovědí; prev = stávající data (re-test zachová historii)
+function buildFromAnswers(ans, prev){
+  const now = new Date().toISOString(), bw = Number(ans.bodyweightKg);
+  const isRetest = !!prev?.profile?.onboardingDoneAt;
+  const profile = {
+    ...(prev?.profile || {}),
+    bodyweightKg: bw, heightCm: Number(ans.heightCm) || null,
+    trainingDays: { ...ans.days },
+    limitations: LIMIT_AREAS.filter(l => ans.limitations[l.id]).map(l => {
+      const old = (prev?.profile?.limitations || []).find(x => x.area === l.id && x.active);
+      return { area:l.id, note: ans.limitationsNote || '', since: old?.since || today(), active:true };
+    }),
+    microplatesKg: ans.microplates ? 1.25 : null,
+    bands: BANDS.filter(b => ans.bands[b.id]).map(b => b.id),
+    onboardingDoneAt: prev?.profile?.onboardingDoneAt || now,
+    lastRetestAt: isRetest ? now : null,
+    onboardingAnswers: JSON.parse(JSON.stringify(ans)),   // navíc oproti návrhu: předvyplnění re-testu
+  };
+  const records = [];
+  const liftState = LIFT_IDS.map(id => {
+    const e = ans.lifts[id], c = calcLift(id, e, bw), old = prev?.liftState?.find(x => x.exerciseId === id) || {};
+    const ok = c && !c.error;
+    if(ok) records.push({ id:uuid(), refId:id, type:'e1rm', value:round1(c.e1rmTotal), reps:Number(e.reps), date:today(), setId:null,
+                          source: isRetest ? 'retest' : 'onboarding', testWeightKg:Number(e.weight) });
+    return {
+      ...old, exerciseId:id, enabled: !!e.enabled,
+      sets:PLAN_LIFTS[id].sets, repMin:PLAN_LIFTS[id].repMin, repMax:PLAN_LIFTS[id].repMax, incrementKg:EX[id].incrementKg,
+      workingWeightKg: ok ? c.work : null,
+      nextTarget: ok ? { weightKg:c.work, reps:Array(PLAN_LIFTS[id].sets).fill(PLAN_LIFTS[id].repMin) } : null,
+      e1rmKg: ok ? round1(c.e1rmTotal) : null,
+      stallCount: 0, lastSessionId: old.lastSessionId ?? null,
+      estimated: true,
+    };
+  });
+  const evals = evalAllSkills(ans);
+  const skillState = SKILLS.map(s => {
+    const a = ans.skills[s.id], ev = evals[s.id], old = prev?.skillState?.find(x => x.skillId === s.id);
+    const levels = {};
+    s.levels.forEach((L, i) => {
+      const o = old?.levels?.[L.id] || {};
+      const status = ev.locked ? 'locked' : i <= ev.masteredIdx ? 'mastered' : i === ev.currentIdx ? 'in_progress' : 'locked';
+      const rec = { status, startedAt: status === 'in_progress' ? (o.startedAt || now) : (status === 'mastered' ? (o.startedAt || null) : null),
+                    masteredAt: status === 'mastered' ? (o.masteredAt || now) : null, passStreak: 0 };
+      if(L.id === ev.bestLevelId){
+        rec[metricOf(L) === 'hold' ? 'bestHoldSec' : 'bestReps'] = ev.best;
+        records.push({ id:uuid(), refId:L.id, type:metricOf(L), value:ev.best, date:today(), setId:null, source: isRetest ? 'retest' : 'onboarding' });
+      } else {
+        if(o.bestHoldSec != null) rec.bestHoldSec = o.bestHoldSec;
+        if(o.bestReps != null) rec.bestReps = o.bestReps;
+      }
+      levels[L.id] = rec;
+    });
+    const cur = s.levels[ev.currentIdx];
+    let target = null;
+    if(!ev.locked && !cur.gate && cur.id === ev.bestLevelId && ev.best > 0){
+      const v = Math.max(metricOf(cur) === 'hold' ? 3 : 1, Math.round(ev.best * START_PCT));
+      target = { sets:START_SETS, [metricOf(cur) === 'hold' ? 'holdSec' : 'reps']: v };
+      if(cur.assist) target.assist = cur.assist;
+      if(cur.eccentricSec) target.eccentricSec = cur.eccentricSec;
+    }
+    return { ...(old || {}), skillId:s.id, priority:a.priority, currentLevelId:cur.id, levels, target, locked:ev.locked };
+  });
+  return { profile, liftState, skillState, records, bodyweight:{ date:today(), kg:bw }, evals };
+}
+
+/* =====================================================================
+   INDEXEDDB
+   ===================================================================== */
+let _db;
+function openDB(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open(DB_NAME, DB_VERSION);
+    rq.onupgradeneeded = () => {
+      const db = rq.result;
+      for(const [name, keyPath] of Object.entries(STORES)){
+        if(db.objectStoreNames.contains(name)) continue;
+        const st = keyPath ? db.createObjectStore(name, { keyPath }) : db.createObjectStore(name);
+        if(name === 'sessions'){ st.createIndex('date','date'); st.createIndex('weekKey','weekKey'); }
+        if(name === 'sets'){ st.createIndex('sessionId','sessionId'); st.createIndex('refId','refId'); }
+        if(name === 'records') st.createIndex('refId','refId');
+        if(name === 'xpLog') st.createIndex('date','date');
+      }
+    };
+    rq.onsuccess = () => { _db = rq.result; res(_db); };
+    rq.onerror = () => rej(rq.error);
+  });
+}
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const txDone = t => new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Transakce zrušena')); });
+
+async function loadAll(){
+  const db = await openDB(), names = Object.keys(STORES);
+  const t = db.transaction(names, 'readonly'), out = {};
+  await Promise.all(names.map(async n => {
+    const st = t.objectStore(n);
+    out[n] = SINGLETONS.includes(n) ? (await reqP(st.get(SINGLETON_KEY))) ?? null : await reqP(st.getAll());
+  }));
+  return out;
+}
+// writes: { store: objekt (singleton) | pole záznamů k put }, clear: [store] = nejdřív vyprázdnit
+async function writeStores(writes, clear=[]){
+  const db = await openDB(), names = [...new Set([...Object.keys(writes), ...clear])];
+  const t = db.transaction(names, 'readwrite');
+  for(const n of clear) t.objectStore(n).clear();
+  for(const [n, v] of Object.entries(writes)){
+    const st = t.objectStore(n);
+    if(SINGLETONS.includes(n)){ if(v) st.put(v, SINGLETON_KEY); }
+    else for(const rec of v) st.put(rec);
+  }
+  await txDone(t);
+}
+
+function defaultMeta(){
+  return { schemaVersion:SCHEMA_VERSION, catalogVersion:CATALOG.catalogVersion, createdAt:new Date().toISOString(), lastBackupAt:null,
+           xpTotal:0, level:1, streak:{ currentWeeks:0, bestWeeks:0, lastEvaluatedWeek:null },
+           cycle:{ startDate:nextMonday(), index:0 } };
+}
+function defaultSettings(){
+  return { sound:true, vibration: 'vibrate' in navigator, wakeLock:true, restOverrides:{}, backupReminderDays:14 };
+}
+
+/* ---------- Export / import / migrace ---------- */
+// MIGRATIONS[n] převede exportní objekt ze schemaVersion n na n+1. Neznámá pole zachovat.
+const MIGRATIONS = {
+  // 1: x => { ...; x.schemaVersion = 2; x.stores.meta.schemaVersion = 2; return x; },
+};
+function migrateExport(x){
+  if(!x || x.app !== APP_ID || !x.stores) throw new Error('Tohle není záloha z tréninkové appky.');
+  if(typeof x.schemaVersion !== 'number') throw new Error('Záloha nemá verzi dat.');
+  if(x.schemaVersion > SCHEMA_VERSION) throw new Error('Záloha je z novější verze appky. Nejdřív appku aktualizuj.');
+  while(x.schemaVersion < SCHEMA_VERSION){
+    const step = MIGRATIONS[x.schemaVersion];
+    if(!step) throw new Error('Chybí migrace z verze ' + x.schemaVersion);
+    x = step(x);
+  }
+  for(const n of Object.keys(STORES)){
+    if(SINGLETONS.includes(n)) x.stores[n] = x.stores[n] ?? null;
+    else if(!Array.isArray(x.stores[n] ?? [])) throw new Error(`Poškozená záloha (${n}).`);
+    else x.stores[n] = x.stores[n] ?? [];
+  }
+  return x;
+}
+function buildExport(all){
+  return { app:APP_ID, schemaVersion:SCHEMA_VERSION, catalogVersion:CATALOG.catalogVersion, exportedAt:new Date().toISOString(), stores:all };
+}
+// Na iPhonu otevře sdílení (Uložit do Souborů), jinde stáhne soubor. Vrací true/false podle úspěchu.
+async function saveJsonFile(obj, filename){
+  const text = JSON.stringify(obj, null, 1);
+  const file = new File([text], filename, { type:'application/json' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file], title:filename }); return true; }
+    catch(e){ if(e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  return true;
+}
+async function exportNow(prefix='trening-zaloha'){
+  const all = await loadAll();
+  all.meta = { ...(all.meta || defaultMeta()), lastBackupAt:new Date().toISOString() };
+  const ok = await saveJsonFile(buildExport(all), `${prefix}-${today()}.json`);
+  if(ok){ await writeStores({ meta:all.meta }); S.meta = all.meta; }
+  return ok;
+}
+
+/* =====================================================================
+   STAV UI
+   ===================================================================== */
+let S = null;          // data načtená z IndexedDB
+let view = 'loading', step = 0, draft = null;
+const STEPS = ['general','days','strength','skills','summary'];
+const STEP_TITLES = { general:'O tobě', days:'Tréninkové dny', strength:'Síla', skills:'Kalistenika', summary:'Shrnutí' };
+const onboarded = () => !!S?.profile?.onboardingDoneAt;
+
+function saveDraft(){ try{ localStorage.setItem(KEY_DRAFT, JSON.stringify({ step, answers:draft })); }catch(e){} }
+function readDraft(){ try{ return JSON.parse(localStorage.getItem(KEY_DRAFT) || 'null'); }catch(e){ return null; } }
+function clearDraft(){ localStorage.removeItem(KEY_DRAFT); }
+
+function normalizeAnswers(a){
+  const base = emptyAnswers();
+  a = { ...base, ...(a || {}) };
+  for(const k of ['lifts','skills','days','limitations','bands']) a[k] = { ...base[k], ...(a[k] || {}) };
+  return a;
+}
+function startQuiz(resume){
+  const d = resume && readDraft();
+  if(d){ draft = normalizeAnswers(d.answers); step = d.step || 0; }
+  else { draft = normalizeAnswers(S?.profile?.onboardingAnswers); step = 0;
+         if(S?.profile?.bodyweightKg) draft.bodyweightKg = S.profile.bodyweightKg; }
+  view = 'quiz'; render(); scrollTo(0,0);
+}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EST = '<span class="est" title="Odhad – upřesní se tréninkem">ODHAD</span>';
+
+function render(){
+  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám…</p>'
+    : view === 'welcome' ? vWelcome() : view === 'quiz' ? vQuiz() : vProfile();
+}
+
+function vWelcome(){
+  const hasDraft = !!readDraft();
+  return `
+  <div class="hero"><div class="logo">🏋️</div><h1>Trénink</h1>
+  <p class="muted">Kalistenika + síla, 4× týdně, 60 minut.</p></div>
+  <div class="card"><h3>Úvodní dotazník</h3>
+  <p class="muted">Pár minut. Z odpovědí spočítám odhad 1RM, startovní pracovní váhy a kde jsi v každé dovednosti. Dotazník jde kdykoliv zopakovat.</p></div>
+  <div class="card"><p class="small muted">Data zůstávají jen v tomhle telefonu. Zálohu uděláš exportem do souboru (na iPhonu „Uložit do Souborů“).</p></div>
+  <div class="footer"><div class="inner">
+    ${hasDraft ? `<button class="btn" data-act="quiz-new">Začít znovu</button><button class="btn primary" data-act="quiz-resume">Pokračovat</button>`
+               : `<button class="btn ghost" data-act="import">Import</button><button class="btn primary" data-act="quiz-new">Začít</button>`}
+  </div></div>`;
+}
+
+function vQuiz(){
+  const s = STEPS[step];
+  const body = { general:qGeneral, days:qDays, strength:qStrength, skills:qSkills, summary:qSummary }[s]();
+  const last = step === STEPS.length - 1;
+  return `
+  <div class="between"><span class="muted small">Krok ${step+1} z ${STEPS.length}</span>
+    ${onboarded() ? `<button class="btn ghost" style="min-height:40px" data-act="quiz-cancel">Zrušit</button>` : ''}</div>
+  <div class="steps">${STEPS.map((_, i) => `<i class="${i <= step ? 'done' : ''}"></i>`).join('')}</div>
+  <h1>${STEP_TITLES[s]}</h1>
+  ${body}
+  <div class="footer"><div class="inner">
+    ${step > 0 ? `<button class="btn ghost" data-act="back">Zpět</button>` : ''}
+    <button class="btn primary" data-act="${last ? 'finish' : 'next'}">${last ? 'Uložit a sestavit plán' : 'Dál'}</button>
+  </div></div>`;
+}
+
+function qGeneral(){
+  return `
+  <div class="card"><div class="row">
+    <div><label class="f" for="bw">Tělesná váha (kg)</label>
+      <input id="bw" type="number" inputmode="decimal" step="0.1" min="30" max="250" data-bind="bodyweightKg" value="${esc(draft.bodyweightKg)}"></div>
+    <div><label class="f" for="ht">Výška (cm)</label>
+      <input id="ht" type="number" inputmode="numeric" step="1" min="120" max="230" data-bind="heightCm" value="${esc(draft.heightCm)}"></div>
+  </div></div>
+  <div class="card">
+    <h3>Omezení, bolesti, zranění</h3>
+    <p class="small muted">Označ jen to, co tě teď trápí. Appka pak u dotčených cviků upozorní.</p>
+    <div class="chips" style="margin-top:10px">
+      ${LIMIT_AREAS.map(l => `<button class="chip ${draft.limitations[l.id] ? 'on' : ''}" data-act="limit" data-id="${l.id}">${l.name}</button>`).join('')}
+    </div>
+    <label class="f" for="ln">Poznámka (volitelné)</label>
+    <textarea id="ln" data-bind="limitationsNote" placeholder="např. levý loket bolí při dipech">${esc(draft.limitationsNote)}</textarea>
+    <p class="small muted">Nejde o lékařské rady – při přetrvávající bolesti se poraď s fyzioterapeutem.</p>
+  </div>
+  <div class="card">
+    <h3>Vybavení navíc</h3>
+    <div class="between" style="margin-top:10px"><span>Kotouče 1,25 kg (menší skoky)</span>
+      <button class="toggle ${draft.microplates ? 'on' : ''}" aria-label="Mám kotouče 1,25 kg" data-act="micro"></button></div>
+    <label class="f">Odporové gumy, které mám</label>
+    <div class="chips">${BANDS.map(b => `<button class="chip ${draft.bands[b.id] ? 'on' : ''}" data-act="band" data-id="${b.id}">${b.n}</button>`).join('')}</div>
+    <p class="small muted">Gumy se hodí na muscle-up, iron cross a shyb na jedné ruce.</p>
+  </div>`;
+}
+
+function qDays(){
+  const errs = validateDays(draft.days);
+  const opts = [['A','A','onA'],['B','B','onB'],[null,'volno','on']];
+  return `
+  <p class="muted">A = kalistenika, B = síla. Potřeba 2× A a 2× B a typy se musí střídat.</p>
+  <div class="card">
+    ${DAYS.map(d => `<div class="day"><b>${d.s}</b><div class="chips">
+      ${opts.map(([v, label, cls]) => `<button class="chip ${draft.days[d.id] === v ? cls : ''}" data-act="day" data-id="${d.id}" data-v="${v ?? ''}">${label}</button>`).join('')}
+    </div></div>`).join('')}
+  </div>
+  ${errs.map(e => `<div class="note bad">${esc(e)}</div>`).join('') || `<div class="note info">Rozvrh je v pořádku.</div>`}`;
+}
+
+function qStrength(){
+  const bw = Number(draft.bodyweightKg);
+  return `
+  <p class="muted">Zadej váhu a kolik opakování s ní poctivě dáš (max. 12). Spočítám odhad 1RM (Epley) a startovní pracovní váhu – začneš na spodní hranici rozsahu s rezervou asi 2 opakování.</p>
+  ${LIFT_IDS.map(id => {
+    const e = draft.lifts[id], pl = PLAN_LIFTS[id];
+    return `<div class="card ${e.enabled ? '' : 'off'}">
+      <div class="between"><div><h3>${esc(exName(id))}</h3><span class="small muted">${pl.sets}× ${pl.repMin}–${pl.repMax}</span></div>
+        <button class="toggle ${e.enabled ? 'on' : ''}" aria-label="Dělám tento cvik" data-act="lift-toggle" data-id="${id}"></button></div>
+      ${e.enabled ? `
+      <div class="row">
+        <div><label class="f">${isAdded(id) ? 'Závaží na pásu (kg)' : 'Váha (kg)'}</label>
+          <input type="number" inputmode="decimal" step="0.5" min="0" data-lift="${id}" data-k="weight" value="${esc(e.weight)}" placeholder="${isAdded(id) ? '0' : ''}"></div>
+        <div><label class="f">Opakování</label>
+          <input type="number" inputmode="numeric" step="1" min="1" max="12" data-lift="${id}" data-k="reps" value="${esc(e.reps)}"></div>
+      </div>
+      <div id="res-${id}">${liftResult(id, calcLift(id, e, bw), e)}</div>` : `<p class="small muted">Nedělám – v plánu nebude.</p>`}
+    </div>`; }).join('')}`;
+}
+function liftResult(id, c, e){
+  if(!c) return '';
+  if(c.error) return (e && (e.weight === '' || e.reps === '')) ? '' : `<div class="note">${esc(c.error)}</div>`;
+  return `<div class="result">
+      <div><span>1RM ${EST}</span><b>${c.added ? '+' + fmt(c.e1rmAdded) : fmt(c.e1rmTotal)} kg</b></div>
+      <div><span>Start ${c.sets}× ${c.repMin}–${c.repMax} ${EST}</span><b>${c.added ? '+' : ''}${fmt(c.work)} kg</b></div>
+    </div>
+    ${c.added ? `<p class="small muted">Celková zátěž 1RM ≈ ${fmt(c.e1rmTotal)} kg (tělo + závaží).</p>` : ''}
+    ${c.notes.map(w => `<div class="note">${esc(w)}</div>`).join('')}`;
+}
+
+function skillOptions(s, a){
+  const gate = s.levels.find(l => l.gate), real = s.levels.filter(l => !l.gate);
+  const o = [];
+  o.push(['none', gate ? 'Nezvládám ještě průpravu' : `Nezvládám ještě: ${real[0].nameCs}`]);
+  if(gate) o.push(['gate', 'Průpravu zvládám, první úroveň ne']);
+  real.forEach((L, i) => o.push([L.id, `${i+1}. ${L.nameCs}`]));
+  return o.map(([v, t]) => `<option value="${v}" ${a.choice === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
+}
+function valueLabel(L){
+  const side = /per_side/.test(L.measure) || L.perSide ? ' (slabší strana)' : '';
+  const ex = levelExtra(L);
+  return (metricOf(L) === 'hold' ? 'Nejdelší výdrž (s)' : 'Max. opakování v sérii') + side + ' – ' + L.nameCs + (ex ? ` (${ex})` : '');
+}
+
+function qSkills(){
+  const evals = evalAllSkills(draft);
+  return `
+  <p class="muted">U každé dovednosti vyber nejtěžší úroveň, kterou zvládneš, a nejlepší výdrž / počet opakování na ní. Priorita 1 = chci odemknout nejdřív.</p>
+  ${SKILLS.map(s => {
+    const a = draft.skills[s.id], L = LEVEL[a.choice];
+    const gate = s.levels.find(l => l.gate);
+    return `<div class="card">
+      <h3>${esc(s.nameCs)}${s.stress !== 'normal' ? ' ⚠️' : ''}</h3>
+      ${s.warning ? `<div class="note bad">${esc(s.warning)}</div>` : ''}
+      ${gate ? `<p class="small muted">Průprava: ${esc(critText(gate))}</p>` : ''}
+      <label class="f">Úroveň, kterou zvládám</label>
+      <select data-skill="${s.id}" data-k="choice">${skillOptions(s, a)}</select>
+      ${L ? `<label class="f">${esc(valueLabel(L))}</label>
+        <input type="number" inputmode="numeric" min="0" step="1" data-skill="${s.id}" data-k="value" value="${esc(a.value)}">` : ''}
+      <div id="sk-${s.id}">${skillLine(s, evals[s.id])}</div>
+      <label class="f">Priorita</label>
+      <div class="chips">
+        ${[1,2,3,0].map(p => `<button class="chip ${a.priority === p ? 'on' : ''}" data-act="prio" data-id="${s.id}" data-v="${p}">${p || 'teď ne'}</button>`).join('')}
+      </div>
+    </div>`; }).join('')}`;
+}
+
+// ev: { masteredIdx, currentIdx, complete, locked, prereq }
+function skillLine(s, ev){
+  const bars = s.levels.map((L, i) => `<i class="${i <= ev.masteredIdx ? 'm' : (i === ev.currentIdx && !ev.complete && !ev.locked) ? 'p' : ''}" title="${esc(L.nameCs)}"></i>`).join('');
+  const cur = s.levels[ev.currentIdx];
+  const rules = CATALOG.stressRules[s.stress] || {};
+  let txt;
+  if(ev.complete) txt = `Zvládnuto celé – ${esc(s.levels.at(-1).nameCs)} 🎉`;
+  else {
+    txt = `Pracuješ na: <b>${esc(cur.nameCs)}</b> · postup: ${esc(critText(cur))}`;
+    if(!cur.gate && rules.sessionsToPass) txt += `, ${rules.sessionsToPass} tréninky po sobě`;
+    if(rules.minWeeksOnLevel) txt += `, min. ${rules.minWeeksOnLevel} týdny na úrovni`;
+  }
+  const lock = ev.locked ? `<div class="note">🔒 Zatím zamčeno. Podmínka: ${esc(ev.prereq.text)}${ev.prereq.estimate ? ' ' + EST : ''}</div>` : '';
+  return `<div class="ladder">${bars}</div><p class="small muted">${txt}</p>${lock}`;
+}
+
+function limitWarnings(limitAreas){
+  return limitAreas.map(area => {
+    const name = LIMIT_AREAS.find(l => l.id === area)?.name || area;
+    const lifts = LIFT_IDS.filter(id => (EX[id].risk || []).includes(area)).map(exName);
+    const skills = SKILLS.filter(s => (SKILL_RISK[s.id] || []).includes(area)).map(s => s.nameCs);
+    const all = [...lifts, ...skills];
+    return `<b>${esc(name)}:</b> opatrně u ${esc(all.join(', ') || 'žádného cviku v plánu')}. Při bolesti cvik vynech nebo zvol lehčí variantu.`;
+  });
+}
+
+function qSummary(){
+  const built = buildFromAnswers(draft, S);
+  return `<p class="muted">Takhle vypadá tvůj výchozí stav. Hodnoty označené ${EST} jsou odhady, upřesní se po prvních trénincích.</p>
+  ${summaryBlocks(built.profile, built.liftState, built.skillState, built.evals)}`;
+}
+
+// Společné zobrazení pro shrnutí dotazníku i profil
+function evalsFromState(skillState){
+  const out = {};
+  for(const st of skillState){
+    const s = SKILL[st.skillId]; if(!s) continue;
+    let m = -1; s.levels.forEach((L, i) => { if(st.levels?.[L.id]?.status === 'mastered') m = i; });
+    const cur = LEVEL[st.currentLevelId]?.idx ?? 0;
+    out[s.id] = { masteredIdx:m, currentIdx:cur, complete: m === s.levels.length - 1, locked: !!st.locked,
+                  prereq: prereqCheck(s, normalizeAnswers(S?.profile?.onboardingAnswers), {}) };
+  }
+  return out;
+}
+function summaryBlocks(profile, liftState, skillState, evals){
+  const bw = profile.bodyweightKg;
+  const days = DAYS.filter(d => profile.trainingDays[d.id]).map(d => `${d.s} ${profile.trainingDays[d.id] === 'A' ? 'kalistenika' : 'síla'}`).join(' · ');
+  const lw = limitWarnings((profile.limitations || []).filter(l => l.active).map(l => l.area));
+  const note = (profile.limitations || []).find(l => l.note)?.note;
+  const sk = skillState.map(st => ({ s:SKILL[st.skillId], st })).filter(x => x.s)
+    .sort((a, b) => (a.st.priority || 9) - (b.st.priority || 9));
+  const bmi = profile.heightCm ? bw / (profile.heightCm / 100) ** 2 : null;
+  return `
+  <div class="card"><h2>O tobě</h2>
+    <p>Váha <b>${fmt(bw)} kg</b>${profile.heightCm ? ` · výška <b>${fmt(profile.heightCm, 0)} cm</b> · BMI ${fmt(bmi)}` : ''}</p>
+    <p>Dny: ${esc(days)}</p>
+    <p class="small muted">Kotouče 1,25 kg: ${profile.microplatesKg ? 'ano' : 'ne'} · gumy: ${profile.bands?.length ? profile.bands.map(b => BANDS.find(x => x.id === b)?.n).join(', ') : 'žádné'}</p>
+    ${lw.map(w => `<div class="note">${w}</div>`).join('')}
+    ${note ? `<p class="small muted">Poznámka: ${esc(note)}</p>` : ''}
+  </div>
+  <div class="card"><h2>Síla</h2>
+    <table><tr><th>Cvik</th><th class="n">1RM ${EST}</th><th class="n">Start ${EST}</th></tr>
+    ${liftState.filter(l => l.enabled && l.workingWeightKg != null).sort((x, y) => LIFT_IDS.indexOf(x.exerciseId) - LIFT_IDS.indexOf(y.exerciseId)).map(l => {
+      const added = isAdded(l.exerciseId);
+      return `<tr><td>${esc(exName(l.exerciseId))}</td>
+        <td class="n">${added ? '+' + fmt(l.e1rmKg - bw) : fmt(l.e1rmKg)}${added ? `<br><span class="small muted">celkem ${fmt(l.e1rmKg)}</span>` : ''}</td>
+        <td class="n"><b>${added ? '+' : ''}${fmt(l.workingWeightKg)} kg</b><br><span class="small muted">${l.sets}× ${l.repMin}–${l.repMax}</span></td></tr>`; }).join('')}
+    </table>
+    <p class="small muted">Dvojitá progrese: když ve všech sériích dáš horní hranici, příště +2,5 kg (horní část těla) / +5 kg (dřep, mrtvý tah).</p>
+  </div>
+  <div class="card"><h2>Kalistenika</h2>
+    ${sk.map(({ s, st }) => `<div style="margin:10px 0 16px">
+      <div class="between"><b>${esc(s.nameCs)}</b>${st.priority ? `<span class="tag p${st.priority}">priorita ${st.priority}</span>` : '<span class="tag">teď ne</span>'}</div>
+      ${skillLine(s, evals[s.id])}
+      ${st.target ? `<p class="small">Start: ${st.target.sets}× ${st.target.holdSec != null ? st.target.holdSec + ' s' : st.target.reps + ' opak.'} ${EST}</p>` : ''}
+    </div>`).join('')}
+    <p class="small muted">Úroveň v dotazníku beru jako zvládnutou, když tvoje nejlepší série dosáhne 1,5× cílové hodnoty kritéria (např. 15 s u 3× 10 s). ${EST}</p>
+  </div>`;
+}
+
+function vProfile(){
+  const p = S.profile, m = S.meta || {};
+  const lastBackup = m.lastBackupAt ? new Date(m.lastBackupAt) : null;
+  const days = lastBackup ? Math.floor((Date.now() - lastBackup) / 864e5) : null;
+  const remind = !lastBackup || days >= (S.settings?.backupReminderDays || 14);
+  return `
+  <h1>Profil</h1>
+  <p class="muted small">Dotazník ${new Date(p.lastRetestAt || p.onboardingDoneAt).toLocaleDateString('cs-CZ')}${p.lastRetestAt ? ' (re-test)' : ''}</p>
+  <div class="note info">Fáze 1 hotová. Obrazovka Dnes a týdenní plán přijdou ve fázi 2.</div>
+  ${summaryBlocks(p, S.liftState, S.skillState, evalsFromState(S.skillState))}
+  <div class="card"><h2>Záloha dat</h2>
+    ${remind ? `<div class="note">${lastBackup ? `Poslední záloha před ${days} dny.` : 'Zatím nemáš žádnou zálohu.'} Udělej export.</div>`
+             : `<p class="small muted">Poslední záloha: ${lastBackup.toLocaleDateString('cs-CZ')}</p>`}
+    <p class="small muted">Export uloží všechno do souboru JSON. Import ho načte zpět – před tím se automaticky uloží záloha současných dat.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="export">Export</button>
+      <button class="btn" data-act="import">Import</button>
+    </div>
+  </div>
+  <div class="footer"><div class="inner"><button class="btn primary" data-act="retest">Re-test (zopakovat dotazník)</button></div></div>`;
+}
+
+/* =====================================================================
+   UDÁLOSTI
+   ===================================================================== */
+$app.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act, id = b.dataset.id, v = b.dataset.v;
+  switch(act){
+    case 'quiz-new': clearDraft(); startQuiz(false); break;
+    case 'quiz-resume': startQuiz(true); break;
+    case 'retest': startQuiz(false); break;
+    case 'quiz-cancel': clearDraft(); view = 'profile'; render(); break;
+    case 'limit': draft.limitations[id] = !draft.limitations[id]; rerenderQuiz(); break;
+    case 'band': draft.bands[id] = !draft.bands[id]; rerenderQuiz(); break;
+    case 'micro': draft.microplates = !draft.microplates; rerenderQuiz(); break;
+    case 'day': draft.days[id] = v || null; rerenderQuiz(); break;
+    case 'lift-toggle': draft.lifts[id].enabled = !draft.lifts[id].enabled; rerenderQuiz(); break;
+    case 'prio': draft.skills[id].priority = Number(v); rerenderQuiz(); break;
+    case 'back': step--; rerenderQuiz(true); break;
+    case 'next': if(canLeaveStep()){ step++; rerenderQuiz(true); } break;
+    case 'finish': await finishQuiz(); break;
+    case 'export': if(await exportNow()){ toast('Záloha uložena.'); render(); } break;
+    case 'import': document.getElementById('importFile').click(); break;
+  }
+});
+
+$app.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.bind){
+    draft[t.dataset.bind] = t.type === 'number' ? numOrEmpty(t.value) : t.value; saveDraft();
+  } else if(t.dataset.lift){
+    const id = t.dataset.lift;
+    draft.lifts[id][t.dataset.k] = numOrEmpty(t.value);
+    document.getElementById('res-' + id).innerHTML = liftResult(id, calcLift(id, draft.lifts[id], Number(draft.bodyweightKg)), draft.lifts[id]);
+    saveDraft();
+  } else if(t.dataset.skill && t.dataset.k === 'value'){
+    draft.skills[t.dataset.skill].value = numOrEmpty(t.value);
+    const ev = evalAllSkills(draft);
+    for(const s of SKILLS){ const el = document.getElementById('sk-' + s.id); if(el) el.innerHTML = skillLine(s, ev[s.id]); }
+    saveDraft();
+  }
+});
+$app.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.skill && t.dataset.k === 'choice'){
+    draft.skills[t.dataset.skill].choice = t.value;
+    draft.skills[t.dataset.skill].value = '';
+    rerenderQuiz();
+  }
+});
+const numOrEmpty = v => v === '' ? '' : Number(v);
+function rerenderQuiz(top){ const y = scrollY; saveDraft(); render(); scrollTo(0, top ? 0 : y); }
+
+function canLeaveStep(){
+  const s = STEPS[step];
+  if(s === 'general'){
+    const bw = Number(draft.bodyweightKg);
+    if(!(bw >= 30 && bw <= 250)){ toast('Zadej tělesnou váhu (30–250 kg).'); return false; }
+  }
+  if(s === 'days'){ const errs = validateDays(draft.days); if(errs.length){ toast(errs[0]); return false; } }
+  if(s === 'strength'){
+    for(const id of LIFT_IDS){
+      const c = calcLift(id, draft.lifts[id], Number(draft.bodyweightKg));
+      if(c && c.error){ toast(exName(id) + ': ' + c.error); return false; }
+    }
+  }
+  if(s === 'skills'){
+    for(const sk of SKILLS){
+      const a = draft.skills[sk.id];
+      if(LEVEL[a.choice] && !(Number(a.value) > 0)){ toast(`${sk.nameCs}: doplň výdrž / opakování.`); return false; }
+    }
+  }
+  return true;
+}
+
+async function finishQuiz(){
+  for(let i = 0; i < STEPS.length - 1; i++){ step = i; if(!canLeaveStep()){ rerenderQuiz(true); return; } }
+  step = STEPS.length - 1;
+  const first = !onboarded();
+  const built = buildFromAnswers(draft, S);
+  const meta = S.meta || defaultMeta();
+  const settings = S.settings || defaultSettings();
+  try{
+    await writeStores({ meta, settings, profile:built.profile, liftState:built.liftState, skillState:built.skillState,
+                        records:built.records, bodyweightLog:[built.bodyweight] });
+  }catch(err){ toast('Uložení selhalo: ' + err.message); return; }
+  S = await loadAll(); clearDraft();
+  view = 'profile'; render(); scrollTo(0,0);
+  toast(first ? 'Hotovo! Výchozí stav uložen.' : 'Re-test uložen.');
+}
+
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if(!f) return;
+  let incoming;
+  try{ incoming = migrateExport(JSON.parse(await f.text())); }
+  catch(err){ toast('Import selhal: ' + err.message); return; }
+  const st = incoming.stores;
+  confirmSheet(`<h2>Načíst zálohu?</h2>
+    <p>Soubor: <b>${esc(f.name)}</b><br>Exportováno: ${esc(incoming.exportedAt ? new Date(incoming.exportedAt).toLocaleString('cs-CZ') : 'neznámo')}<br>
+    Tréninků: ${st.sessions.length}, sérií: ${st.sets.length}, rekordů: ${st.records.length}</p>
+    <p class="small muted">Současná data se nahradí. ${onboarded() ? 'Nejdřív ti nabídnu uložit zálohu současného stavu.' : ''}</p>`,
+    'Načíst zálohu', async () => {
+      if(onboarded()){
+        const ok = await exportNow('trening-pred-importem');
+        if(!ok){ toast('Import zrušen – záloha současných dat se neuložila.'); return; }
+      }
+      try{
+        const writes = {}; for(const n of Object.keys(STORES)) writes[n] = st[n];
+        await writeStores(writes, Object.keys(STORES));
+      }catch(err){ toast('Import selhal: ' + err.message); return; }
+      S = await loadAll(); clearDraft();
+      view = onboarded() ? 'profile' : 'welcome'; render(); toast('Záloha načtena.');
+    });
+});
+
+/* ---------- UI pomocníci ---------- */
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+function confirmSheet(html, okLabel, onOk){
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet">${html}
+    <button class="btn primary block" data-ok>${esc(okLabel)}</button>
+    <button class="btn ghost block" data-cancel>Zrušit</button></div>`;
+  m.addEventListener('click', e => {
+    if(e.target.closest('[data-ok]')){ m.remove(); onOk(); }
+    else if(e.target.closest('[data-cancel]') || e.target === m) m.remove();
+  });
+  document.body.appendChild(m);
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  render();
+  try{ S = await loadAll(); }
+  catch(err){ $app.innerHTML = `<div class="note bad">Nepodařilo se otevřít úložiště: ${esc(err.message)}</div>`; return; }
+  view = onboarded() ? 'profile' : 'welcome';
+  render();
+})();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW:', err));
+}
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>

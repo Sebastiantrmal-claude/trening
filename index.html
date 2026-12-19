@@ -597,7 +597,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const EST = '<span class="est" title="Odhad – upřesní se tréninkem">ODHAD</span>';
 
 function render(){
-  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v2.0)</p>'
+  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v2.3.1)</p>'
     : view === 'welcome' ? vWelcome() : view === 'quiz' ? vQuiz()
     : view === 'today' ? vToday() : view === 'active' ? vActive() : view === 'summary' ? vSummary()
     : view === 'tree' ? safeView(vTree, 'tree') : view === 'progress' ? safeView(vProgress, 'progress') : vProfile();
@@ -1339,7 +1339,18 @@ function kindFor(date){
 
 /* ---------- Historie ---------- */
 const realSessions = () => (S.sessions || []).filter(s => !s.test);
-const doneSessions = () => realSessions().filter(s => s.status === 'done').sort((a, b) => (a.finishedAt || a.date).localeCompare(b.finishedAt || b.date));
+// Série „s výsledkem“ = aspoň 1 opakování nebo 1 s výdrže. Trénink bez ní se nepočítá (série týdnů, odznaky, XP).
+function hasResult(x){ const a = x.actual || {}; return (Number(a.reps) || 0) > 0 || (Number(a.holdSec) || 0) > 0; }
+let _resCache = { ref:null, len:-1, set:new Set() };
+function sessionsWithResults(){
+  const arr = S.sets || [];
+  if(_resCache.ref !== arr || _resCache.len !== arr.length){
+    const set = new Set(); for(const x of arr) if(!x.isWarmup && x.refType !== 'list' && hasResult(x)) set.add(x.sessionId);
+    _resCache = { ref:arr, len:arr.length, set };
+  }
+  return _resCache.set;
+}
+const doneSessions = () => realSessions().filter(s => s.status === 'done' && sessionsWithResults().has(s.id)).sort((a, b) => (a.finishedAt || a.date).localeCompare(b.finishedAt || b.date));
 function nextTemplate(type, extraDone=[]){
   const all = [...doneSessions(), ...extraDone].filter(s => s.type === type);
   const last = all.at(-1)?.templateId;
@@ -1355,7 +1366,7 @@ function lastTrainedSkill(skillId){
 /* ---------- Týdenní přehled ---------- */
 function weekView(date){
   const mon = mondayOf(date), td = S.profile.trainingDays, out = [];
-  const sessions = realSessions();
+  const sessions = realSessions().filter(s => s.status !== 'done' || sessionsWithResults().has(s.id));   // prázdný trénink se nepočítá
   const virtualDone = [];
   for(let i = 0; i < 7; i++){
     const d = addDays(mon, i), dayId = DAYS[i].id, type = td[dayId];
@@ -1515,7 +1526,7 @@ function buildSession(type, templateId, kind, date){
         }
       }
       const it = PLAN_LIFTS[id] ? liftItem(id, 'accessory', kind) : accItem(id, 'accessory');
-      if(it){ if(kind !== 'normal') it.sets = it.sets.slice(0, 2); items.push(it); }
+      if(it){ if(kind !== 'normal' && !it.lift) it.sets = it.sets.slice(0, 2); items.push(it); }   // silové cviky mají lehčí týden už v liftItem
     }
     items.push(listItem('cooldown', sp.cooldown, 'Zklidnění'));
   } else {
@@ -1626,7 +1637,7 @@ function todayPlan(){
 function vToday(){
   const d = today(), gm = gameSafe() || { level:xpLevel(S.meta.xpTotal), streak:{ cur:0, weeks:[], need:4 } }, xp = gm.level, ci = cycleInfo(d), pause = activePause();
   const wk = weekView(d);
-  const doneToday = realSessions().filter(s => s.date === d && s.status === 'done');
+  const doneToday = doneSessions().filter(s => s.date === d);
   const skippedToday = realSessions().find(s => s.date === d && s.status === 'skipped');
   const plan = pause ? null : todayPlan();
   const cyc = ci.pre ? `Cyklus začíná v pondělí ${fmtDate(S.meta.cycle.startDate)}`
@@ -1788,12 +1799,12 @@ function vActive(){
   let card = '';
   if(!it){
     card = `<div class="card"><h2>Hotovo 💪</h2><p>Všechno odcvičeno. Ulož trénink.</p>
-      <button class="btn primary block" data-act="sess-finish">Uložit trénink</button></div>`;
+      </div><div class="footer"><div class="inner"><button class="btn primary" data-act="sess-finish">Uložit trénink</button></div></div>`;
   } else if(it.refType === 'list'){
     card = `<div class="card cur"><span class="tag">${it.block === 'warmup' ? 'rozcvička' : 'zklidnění'}</span><h2 style="margin-top:6px">${esc(it.title)}</h2>
       <div class="wlist">${it.list.map(x => `<div class="wl">${figSvg(FIG[x.exerciseId], 'fig sm')}<span>${esc(x.text)}</span></div>`).join('')}</div>
       ${it.block === 'warmup' && s.type === 'A' ? '<p class="small muted">Zápěstí poctivě – chrání je při planche a stojce.</p>' : ''}
-      <button class="btn primary block" data-act="list-done">Hotovo ✓</button></div>`;
+      </div><div class="footer"><div class="inner"><button class="btn primary" data-act="list-done">Hotovo ✓</button></div></div>`;
   } else card = setCard(it);
   const list = `<div class="card"><h3>Plán</h3>${s.plan.map((p, i) => {
       const n = itemSets(p.id).length, tot = p.sets.length;
@@ -1843,10 +1854,9 @@ function setCard(it){
     <div class="inputs">${inputs}</div>
     ${qual}
     ${heavy}
-    <div class="row" style="margin-top:12px">
-      <button class="btn ghost" data-act="skip-item">Přeskočit cvik</button>
-      <button class="btn primary" data-act="log">Zapsat sérii ✓</button></div>
-  </div>`;
+    <button class="btn ghost block" style="margin-top:14px;min-height:44px;font-size:15px" data-act="skip-item">Přeskočit cvik</button>
+  </div>
+  <div class="footer"><div class="inner"><button class="btn primary" data-act="log">Zapsat sérii ✓</button></div></div>`;
 }
 
 /* ---------- Zápis série ---------- */
@@ -2060,6 +2070,7 @@ function finishAsk(){
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="sheet"><h2>Ukončit trénink?</h2>
     <p class="muted">${ACT.test ? 'Zkušební trénink – nic se neuloží, jen ti ukážu, co by se změnilo.' : 'Uloží se odcvičené série a appka podle nich upraví zátěž na příště.'}</p>
+    ${ACT.sets.some(x => !x.isWarmup && x.refType !== 'list' && hasResult(x)) ? '' : '<div class="note">Zatím nemáš zapsanou žádnou pracovní sérii. Takový trénink se nezapočítá do série týdnů ani do XP.</div>'}
     <button class="btn primary block" data-a="save">${ACT.test ? 'Ukončit a ukázat výsledek' : 'Uložit trénink'}</button>
     <button class="btn ghost block" data-a="discard">Zahodit trénink (nic neukládat)</button>
     <button class="btn ghost block" data-a="cancel">Pokračovat v tréninku</button></div>`;
@@ -2090,7 +2101,7 @@ function computeProgress(session, sets){
   const counts = session.kind === 'normal';
   let xp = 0;
   const gateOk = {}, events = [];
-  const workSets = sets.filter(x => !x.isWarmup && x.refType !== 'list');
+  const workSets = sets.filter(x => !x.isWarmup && x.refType !== 'list' && hasResult(x));   // XP jen za série s výsledkem
   xp += workSets.length * XP_SET;
   if(workSets.length) xp += XP_SESSION;
   for(const it of session.plan){
@@ -2339,7 +2350,7 @@ function settingsCard(){
     <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.3.0</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.3.1</p>
   </div>`;
 }
 
@@ -2392,7 +2403,7 @@ const isWork = x => !x.isWarmup && x.refType !== 'list';
 function sessionSets(id){ return (S.sets || []).filter(x => x.sessionId === id); }
 function sessionXp(s){
   if(typeof s.xpEarned === 'number' && s.xpEarned > 0) return s.xpEarned;
-  const n = sessionSets(s.id).filter(isWork).length;   // starší / neúplný záznam → dopočítat
+  const n = sessionSets(s.id).filter(x => isWork(x) && hasResult(x)).length;   // starší / neúplný záznam → dopočítat
   return n ? n * XP_SET + XP_SESSION : 0;
 }
 const trainingDaysCount = () => Object.values(S.profile?.trainingDays || {}).filter(Boolean).length || 4;

@@ -1,6 +1,7 @@
 // Service worker – offline cache. Při každé nové verzi appky zvýšit CACHE.
-const CACHE = 'trening-v2-3-0';
+const CACHE = 'trening-v2-3-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+const NET_TIMEOUT_MS = 3000;   // slabý signál v posilovně: po 3 s otevřít uloženou verzi
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -14,17 +15,24 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network-first pro HTML (ať se nová verze projeví hned, když je signál), cache-first pro zbytek.
+// HTML: síť s limitem 3 s (nová verze se projeví hned, když je signál), jinak uložená verze.
+// Síťová odpověď se uloží do cache i po vypršení limitu, takže příští start má novou verzi. Ostatní soubory: cache-first.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const isPage = req.mode === 'navigate';
-  if (isPage) {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+  if (req.mode === 'navigate') {
+    const net = fetch(req).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      return res;
+    });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const fromCache = () => caches.match('./index.html').then(hit => { if (hit && !done) { done = true; resolve(hit); } return hit; });
+      const timer = setTimeout(fromCache, NET_TIMEOUT_MS);
+      net.then(res => { clearTimeout(timer); if (!done) { done = true; resolve(res); } })
+         .catch(() => { clearTimeout(timer); fromCache().then(hit => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+    }));
   } else {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
   }

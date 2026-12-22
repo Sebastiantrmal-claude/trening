@@ -597,7 +597,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const EST = '<span class="est" title="Odhad – upřesní se tréninkem">ODHAD</span>';
 
 function render(){
-  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v2.3.2)</p>'
+  $app.innerHTML = view === 'loading' ? '<p class="muted">Načítám… (v2.3.3)</p>'
     : view === 'welcome' ? vWelcome() : view === 'quiz' ? vQuiz()
     : view === 'today' ? vToday() : view === 'active' ? vActive() : view === 'summary' ? vSummary()
     : view === 'tree' ? safeView(vTree, 'tree') : view === 'progress' ? safeView(vProgress, 'progress') : vProfile();
@@ -917,7 +917,7 @@ $app.addEventListener('click', async e => {
       ro[id] = Math.max(30, Math.min(600, restOf(id) + Number(v)));
       await writeStores({ settings:S.settings }); render(); break; }
     case 'rest-reset': S.settings.restOverrides = {}; await writeStores({ settings:S.settings }); render(); break;
-    case 'set-toggle': S.settings[id] = !(id === 'soundSilentMode' ? !!S.settings[id] : S.settings[id] !== false); await writeStores({ settings:S.settings }); if(id === 'soundSilentMode'){ audioUnlock(); if(!S.settings.soundSilentMode) silentStop(); } render(); break;
+    case 'set-toggle': S.settings[id] = !(id === 'soundStopsMusic' ? !!S.settings[id] : S.settings[id] !== false); await writeStores({ settings:S.settings }); if(id === 'soundStopsMusic'){ audioUnlock(); if(view !== 'active') silentStop(); } render(); break;
     /* ---- fáze 5+6 ---- */
     case 'tree-open': treeOpen = treeOpen === v ? null : v; { const y = scrollY; render(); scrollTo(0, y); } break;
     case 'prog-lift': progLift = v; { const y = scrollY; render(); scrollTo(0, y); } break;
@@ -2041,8 +2041,10 @@ function flash(){
 
 /* ---------- Zvuk (iPhone neumí vibrace) ---------- */
 let AC = null;
-// iPhone: Web Audio je při ztišení (přepínač zvonění) němé. Proto v režimu „pípat i při ztišení“
-// hrajeme pípnutí přes <audio> s vygenerovaným WAV – to iOS přehraje i ve ztišeném režimu.
+// Dva režimy (iPhone neumí oba najednou):
+//  - výchozí „ambient“: pípnutí se přimíchá do hudby (Spotify hraje dál), ale mlčí při ztišeném zvonění;
+//  - settings.soundStopsMusic „playback“: pípá i při ztišeném zvonění, ale iPhone zastaví hudbu z jiných aplikací.
+// Dřívější volba settings.soundSilentMode se už nečte (zastavovala hudbu), v datech ale zůstává.
 function wavUrl(freq, dur){
   const rate = 22050, n = Math.floor(rate * dur), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
   const w = (o, str) => { for(let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
@@ -2055,30 +2057,46 @@ function wavUrl(freq, dur){
   }
   return URL.createObjectURL(new Blob([buf], { type:'audio/wav' }));
 }
-let SILENT = null;
+let SILENT = null, KEEP = null;
 function audioUnlock(){
   try{
-    const loud = !!S.settings?.soundSilentMode;
-    // Safari 17+: kategorie „playback“ = zvuk hraje i při vypnutém zvonění
-    if(navigator.audioSession){ try{ navigator.audioSession.type = loud ? 'playback' : 'auto'; }catch(e){} }
+    const loud = !!S.settings?.soundStopsMusic, type = loud ? 'playback' : 'ambient';
+    // Nastavit před prvním zvukem a jen při změně – opakované nastavení na iPhonu zvuk přeruší
+    if(navigator.audioSession && navigator.audioSession.type !== type){ try{ navigator.audioSession.type = type; }catch(e){} }
+    if(!loud) mediaStop();
     if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
     if(AC){
-      if(AC.state !== 'running') AC.resume();
-      const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
+      if(AC.state !== 'running') AC.resume().catch(() => {});
+      // Neslyšná smyčka udrží zvuk připravený až do konce pauzy (iPhone nečinný zvuk uspí a bez dotyku ho nepustí)
+      if(!KEEP){
+        const g = AC.createGain(); g.gain.value = 0; g.connect(AC.destination);
+        KEEP = AC.createBufferSource(); KEEP.buffer = AC.createBuffer(1, 22050, 22050); KEEP.loop = true; KEEP.connect(g); KEEP.start(0);
+      }
     }
     // Starší iOS: tichá smyčka přes <audio> přepne iPhone do režimu přehrávání médií → Web Audio není ztlumené
     if(loud){
       if(!SILENT){ SILENT = new Audio(wavUrl(0, 1)); SILENT.loop = true; SILENT.setAttribute('playsinline', ''); }
       if(SILENT.paused){ const p = SILENT.play(); if(p && p.catch) p.catch(() => {}); }
-    } else if(SILENT && !SILENT.paused) SILENT.pause();
+    }
   }catch(e){}
 }
-function silentStop(){ try{ SILENT && SILENT.pause(); }catch(e){} }
-function audioResume(){ try{ if(AC && AC.state !== 'running') AC.resume(); }catch(e){} }
+function mediaStop(){ try{ SILENT && !SILENT.paused && SILENT.pause(); }catch(e){} }
+// Konec tréninku: zastavit všechny smyčky, ať appka nedrží zvuk telefonu
+function silentStop(){
+  mediaStop();
+  try{ if(KEEP){ KEEP.stop(); KEEP.disconnect(); } }catch(e){}
+  KEEP = null;
+}
+function audioResume(){ try{ if(AC && AC.state !== 'running') AC.resume().catch(() => {}); }catch(e){} }
 function beep(freq=880, dur=0.15){
   if(S.settings?.sound === false || !AC) return;
+  if(AC.state === 'running') return tone(freq, dur);
+  // Zvuk je uspaný: pípnout, jen když se probudí hned. Jinak by se zmeškaná pípnutí ozvala později najednou.
+  const asked = Date.now();
+  try{ AC.resume().then(() => { if(Date.now() - asked < 800) tone(freq, dur); }).catch(() => {}); }catch(e){}
+}
+function tone(freq, dur){
   try{
-    audioResume();
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
     o.type = 'sine'; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -2374,11 +2392,11 @@ function settingsCard(){
       <b>${fmtTime(restOf(p))}</b>
       <button class="btn" data-act="rest-set" data-id="${p}" data-v="15">+</button></div></div>`).join('')}
     ${Object.keys(ro).length ? `<button class="btn ghost" style="min-height:40px" data-act="rest-reset">Vrátit výchozí pauzy</button>` : ''}
-    <div class="between" style="margin-top:12px"><span>Zvuk na konci pauzy</span><button class="toggle ${st.sound !== false ? 'on' : ''}" data-act="set-toggle" data-id="sound"></button></div>
-    <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Zapni, když máš vypnuté zvonění. Může na chvíli ztlumit hudbu.</span></span><button class="toggle ${st.soundSilentMode ? 'on' : ''}" data-act="set-toggle" data-id="soundSilentMode"></button></div>
+    <div class="between" style="margin-top:12px"><span>Zvuk na konci pauzy<br><span class="small muted">Hraje přes hudbu ze Spotify. Nech appku otevřenou a zapnuté zvonění, na pozadí iPhone pípnutí nepustí.</span></span><button class="toggle ${st.sound !== false ? 'on' : ''}" data-act="set-toggle" data-id="sound"></button></div>
+    <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Pozor: zastaví hudbu ze Spotify. Zapni, jen když cvičíš bez hudby.</span></span><button class="toggle ${st.soundStopsMusic ? 'on' : ''}" data-act="set-toggle" data-id="soundStopsMusic"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.3.2</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.3.3</p>
   </div>`;
 }
 

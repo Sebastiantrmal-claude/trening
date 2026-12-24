@@ -154,7 +154,10 @@ details.howto a{text-decoration:none}
 details.howto summary{cursor:pointer;color:var(--accent2);font-weight:600;padding:6px 0}
 .wlist{margin:8px 0}
 .wl{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)} .wl:last-child{border:0}
-.wl .fig-note{display:none}
+.wl .fig-note,.pl .fig-note{display:none}
+.pl.tap{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer} .pl.tap .grow{flex:1;min-width:0}
+svg.fig .dbar{stroke:var(--accent2);stroke-width:2.5} svg.fig .dbell{fill:var(--accent2)}
+.acts{display:flex;gap:8px;margin-top:14px} .acts .btn{flex:1;min-width:0;min-height:48px;padding:6px 4px;font-size:14px}
 .restrow{display:flex;align-items:center;gap:8px;margin:8px 0}
 .restrow>span{flex:1;min-width:0}
 .restrow .rs{flex:0 0 auto;display:flex;align-items:center;gap:4px}
@@ -212,7 +215,7 @@ svg.chart .hit{fill:transparent;cursor:pointer}
    Datový model a katalog podle navrh/datovy-model.md a navrh/katalog-cviku.json.
    Katalog se vkládá skriptem app/tools/embed_catalog.py – NEUPRAVOVAT RUČNĚ.
    ===================================================================== */
-const CATALOG = /*@@CATALOG*/{"catalogVersion":1,"_poznamka":"První verze katalogu (17. 12. 2026). Všechna čísla (kritéria, rozsahy, pauzy, odhady času) jsou návrh k odsouhlasení. Položky s \"estimate\": true jsou slabší odhady, které chci s tebou probrat. ID jsou stabilní – uživatelská data se na ně odkazují, proto se nikdy nepřejmenovávají, jen přidávají nebo označují \"deprecated\".","measureTypes":{"weight_reps":"Váha činky (kg) × opakování","added_weight_reps":"Přidaná váha k tělesné (kg) × opakování; pro 1RM se počítá tělesná + přidaná","reps":"Opakování vlastní vahou","reps_per_side":"Opakování na každou stranu","hold":"Výdrž v sekundách","hold_per_side":"Výdrž v sekundách na každou stranu","assisted_reps":"Opakování s gumou (assist: heavy | medium | light)","assisted_hold":"Výdrž s gumou (assist: heavy | medium | light)","negative_reps":"Negativní opakování, cílová délka spouštění v sekundách","time":"Čas v minutách (rozcvička, zklidnění)"},"restProfiles":{"heavy":{"label":"Těžká síla (1–5 opak.)","minSec":180,"maxSec":240,"defaultSec":180},"volume":{"label":"Síla / objem (6–12 opak.)","minSec":90,"maxSec":120,"defaultSec":105},"skill":{"label":"Kalistenické dovednosti","minSec":120,"maxSec":180,"defaultSec":150},"accessory":{"label":"Doplňkové cviky","minSec":60,"maxSec":90,"defaultSec":75},"none":{"label":"Bez pauzy (rozcvička)","minSec":0,"maxSec":30,"defaultSec":15}},"_restRule":"Silové cviky: pokud je spodní hranice rozsahu opakování ≤ 5 → heavy, jinak volume. Kalistenické úrovně → skill. Doplňky → accessory.","setDurationEstimates":{"_poznamka":"Odhad trvání jedné série bez pauzy, pro výpočet délky tréninku.","estimate":true,"weight_reps_perRepSec":4,"weight_reps_setupSec":20,"reps_perRepSec":3,"hold_overheadSec":15,"warmupRampSetsMain":4,"warmupRampSetSec":60},"exercises":[{"id":"squat","name":"Back squat","nameCs":"Dřep s činkou","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"squat","equipment":["barbell","rack"],"incrementKg":5,"risk":["knees","lower_back"]},{"id":"deadlift","name":"Deadlift","nameCs":"Mrtvý tah","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"hinge","equipment":["barbell"],"incrementKg":5,"risk":["lower_back"]},{"id":"bench","name":"Bench press","nameCs":"Bench press","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_h","equipment":["barbell","bench"],"incrementKg":2.5,"risk":["shoulders"]},{"id":"ohp","name":"Overhead press","nameCs":"Tlak nad hlavu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["barbell","rack"],"incrementKg":2.5,"risk":["shoulders","lower_back"],"_poznamka":"Skok 2,5 kg: nejmenší kotouč v posilovně je 1,25 kg (jeden na každou stranu), menší skok nejde naložit (Sebastian, 19. 12. 2026). Původně 1,25 kg z trenérské kontroly 17. 12."},{"id":"dip_weighted","name":"Weighted dip","nameCs":"Dipy s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["parallel_bars","dip_belt"],"incrementKg":2.5,"risk":["shoulders","elbows"]},{"id":"pullup_weighted","name":"Weighted pull-up","nameCs":"Shyby s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"pull_v","equipment":["bar","dip_belt"],"incrementKg":2.5,"risk":["elbows"]},{"id":"row_barbell","name":"Barbell row","nameCs":"Přítahy s činkou v předklonu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"pull_h","equipment":["barbell"],"incrementKg":2.5,"risk":["lower_back"],"deprecated":true,"_poznamka":"Ze základního plánu vyřazeno (17. 12. 2026): „přítahy“ v zadání = shyby se závažím na pásu (pullup_weighted). ID zůstává kvůli stabilitě."},{"id":"hanging_leg_raise","name":"Hanging leg raise","nameCs":"Zvedání nohou ve visu","category":"accessory","measure":"reps","pattern":"core","equipment":["bar"]},{"id":"hollow_hold","name":"Hollow body hold","nameCs":"Hollow body výdrž","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"arch_hold","name":"Arch hold","nameCs":"Arch výdrž (superman)","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"compression_lift","name":"Seated compression lift","nameCs":"Zvedání nohou v sedu (komprese)","category":"accessory","measure":"reps","pattern":"core","equipment":[]},{"id":"side_plank","name":"Side plank","nameCs":"Boční plank","category":"accessory","measure":"hold_per_side","pattern":"core","equipment":[]},{"id":"pullup","name":"Pull-up","nameCs":"Shyby (vlastní vaha)","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"chest_to_bar","name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"archer_pullup","name":"Archer pull-up","nameCs":"Lukostřelecké shyby","category":"accessory","measure":"reps_per_side","pattern":"pull_v","equipment":["bar"]},{"id":"dip","name":"Dip","nameCs":"Dipy (vlastní vaha)","category":"accessory","measure":"reps","pattern":"push_v","equipment":["parallel_bars"]},{"id":"ring_row","name":"Ring row","nameCs":"Přítahy na kruzích","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["rings"]},{"id":"tuck_fl_row","name":"Tuck front lever row","nameCs":"Přítahy ve skrčeném front leveru","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["bar","rings"]},{"id":"scap_pull","name":"Scapula pull-up","nameCs":"Lopatkové shyby","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"scap_pushup","name":"Scapula push-up","nameCs":"Lopatkové kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[]},{"id":"pseudo_planche_pushup","name":"Pseudo planche push-up","nameCs":"Pseudo planche kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[],"risk":["wrists"]},{"id":"planche_lean","name":"Planche lean","nameCs":"Planche lean (předklon v opoře)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":[],"risk":["wrists","elbows"]},{"id":"german_hang","name":"German hang","nameCs":"German hang","category":"accessory","measure":"hold","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders","biceps_tendon"]},{"id":"skin_the_cat","name":"Skin the cat","nameCs":"Skin the cat","category":"accessory","measure":"reps","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders"]},{"id":"ring_support","name":"Ring support hold","nameCs":"Opora na kruzích","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"]},{"id":"rto_support","name":"RTO support hold","nameCs":"Opora na kruzích s vytočením (RTO)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"],"risk":["elbows","biceps_tendon"]},{"id":"ring_dip","name":"Ring dip","nameCs":"Dipy na kruzích","category":"accessory","measure":"reps","pattern":"push_v","equipment":["rings"],"risk":["shoulders"]},{"id":"pike_pushup","name":"Pike push-up","nameCs":"Pike kliky","category":"accessory","measure":"reps","pattern":"push_v","equipment":[]},{"id":"straight_arm_pulldown","name":"Straight-arm pulldown","nameCs":"Stahování s rovnými pažemi (kladka/guma)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_pull","equipment":["cable","band"]},{"id":"cross_pulldown","name":"Cable iron cross pulldown","nameCs":"Kladka – stahování do kříže (rovné paže)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_push","equipment":["cable"],"risk":["elbows","biceps_tendon"]},{"id":"reverse_lunge","name":"Reverse lunge","nameCs":"Výpady vzad","category":"accessory","measure":"reps_per_side","pattern":"squat","equipment":[],"risk":["knees"]},{"id":"single_leg_bridge","name":"Single-leg glute bridge","nameCs":"Most na jedné noze","category":"accessory","measure":"reps_per_side","pattern":"hinge","equipment":[]},{"id":"diamond_pushup","name":"Diamond push-up","nameCs":"Diamantové kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[],"risk":["wrists","elbows"]},{"id":"wrist_conditioning","name":"Wrist conditioning","nameCs":"Průprava zápěstí","category":"warmup","measure":"time","pattern":"mobility","equipment":[]},{"id":"band_dislocate","name":"Band dislocates","nameCs":"Přetáčení s gumou","category":"warmup","measure":"reps","pattern":"mobility","equipment":["band"]},{"id":"cat_cow","name":"Cat-cow","nameCs":"Kočka–kráva","category":"warmup","measure":"reps","pattern":"mobility","equipment":[]},{"id":"deep_squat_hold","name":"Deep squat hold","nameCs":"Výdrž v hlubokém dřepu","category":"warmup","measure":"hold","pattern":"mobility","equipment":[]},{"id":"general_warmup","name":"General warm-up","nameCs":"Obecné zahřátí (kolo, švihadlo…)","category":"warmup","measure":"time","pattern":"cardio","equipment":[]},{"id":"pike_stretch","name":"Pike stretch","nameCs":"Protažení v předklonu (pike)","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"chest_shoulder_stretch","name":"Chest & shoulder stretch","nameCs":"Protažení hrudníku a ramen","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"forearm_stretch","name":"Forearm stretch","nameCs":"Protažení předloktí","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]}],"strengthPlan":{"_poznamka":"Výchozí rozsahy pro dvojitou progresi. Session B1 a B2 se střídají. B1 má jako vodorovný tah přítahy na kruzích (doplněk, 3×8–12, pauza accessory).","lifts":{"squat":{"sets":3,"repMin":5,"repMax":8},"bench":{"sets":3,"repMin":5,"repMax":8},"deadlift":{"sets":3,"repMin":4,"repMax":6,"estimate":true},"ohp":{"sets":3,"repMin":5,"repMax":8},"dip_weighted":{"sets":3,"repMin":6,"repMax":10},"pullup_weighted":{"sets":3,"repMin":5,"repMax":8}},"templates":{"B1":{"main":["squat","bench"],"accessories":["ring_row","dip_weighted"]},"B2":{"main":["deadlift","ohp"],"accessories":["pullup_weighted","hanging_leg_raise"]}},"warmup":["general_warmup","band_dislocate","cat_cow","deep_squat_hold"],"cooldown":["chest_shoulder_stretch","pike_stretch"]},"calisthenicsPlan":{"_poznamka":"Výběr dovedností do tréninku A: viz pravidla v datovy-model.md, kap. 4.5.","maxSkillsPerSession":3,"maxHighStressSkillsPerSession":1,"warmup":["general_warmup","wrist_conditioning","band_dislocate","scap_pull","scap_pushup"],"cooldown":["forearm_stretch","chest_shoulder_stretch","pike_stretch"],"templates":{"A1":{"focus":"pull","skills":"až 2 dovednosti se slot=pull + 1 se slot=other"},"A2":{"focus":"push","skills":"až 2 dovednosti se slot=push + 1 se slot=other"},"handstandPractice":"5 min stojky na konci rozcvičky v každém tréninku A"}},"stressRules":{"_poznamka":"Kolik po sobě jdoucích tréninků se splněným kritériem je potřeba a minimální doba na úrovni. Přísnější pro planche a iron cross (šlachy, lokty).","normal":{"sessionsToPass":2,"minWeeksOnLevel":0,"maxHoldIncreasePerSessionSec":2},"high":{"sessionsToPass":3,"minWeeksOnLevel":3,"maxHoldIncreasePerSessionSec":1,"estimate":true},"very_high":{"sessionsToPass":3,"minWeeksOnLevel":6,"maxHoldIncreasePerSessionSec":1,"mandatoryPrep":true,"estimate":true}},"skills":[{"id":"front_lever","name":"Front lever","nameCs":"Front lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","levels":[{"id":"fl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":8},{"exerciseId":"hollow_hold","sets":1,"hold":30}]},"support":["scap_pull","hollow_hold","ring_row"]},{"id":"fl.tuck","order":1,"name":"Tuck front lever","nameCs":"Skrčený front lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown","hollow_hold"]},{"id":"fl.adv_tuck","order":2,"name":"Advanced tuck front lever","nameCs":"Pokročilý skrčený FL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.one_leg","order":3,"name":"One-leg front lever","nameCs":"FL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.straddle","order":4,"name":"Straddle front lever","nameCs":"FL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["straight_arm_pulldown","pullup_weighted"]},{"id":"fl.full","order":5,"name":"Full front lever","nameCs":"Plný front lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"fl_full"}],"assistOptions":["band"],"negativeExerciseNote":"Negativy: spouštění ze shybu do FL dané úrovně (5 s)."},{"id":"back_lever","name":"Back lever","nameCs":"Back lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","warning":"Zatěžuje šlachu bicepsu a přední rameno. Začínat German hangem, žádné švihy do polohy.","levels":[{"id":"bl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"german_hang","sets":3,"hold":15},{"exerciseId":"skin_the_cat","sets":1,"reps":5}]},"support":["german_hang","skin_the_cat","arch_hold"]},{"id":"bl.tuck","order":1,"name":"Tuck back lever","nameCs":"Skrčený back lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang","skin_the_cat"]},{"id":"bl.adv_tuck","order":2,"name":"Advanced tuck back lever","nameCs":"Pokročilý skrčený BL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang"]},{"id":"bl.one_leg","order":3,"name":"One-leg back lever","nameCs":"BL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.straddle","order":4,"name":"Straddle back lever","nameCs":"BL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.full","order":5,"name":"Full back lever","nameCs":"Plný back lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"bl_full"}]},{"id":"planche","name":"Planche","nameCs":"Planche","pattern":"straight_arm_push","stress":"high","slot":"push","warning":"Vysoké zatížení zápěstí, loktů a šlachy bicepsu. Pomalý postup, povinná průprava zápěstí v každé rozcvičce. Při bolesti loktů/zápěstí appka úroveň nepouští dál a nabídne vynechání.","levels":[{"id":"pl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"planche_lean","sets":3,"hold":20},{"exerciseId":"pseudo_planche_pushup","sets":3,"reps":8},{"exerciseId":"dip","sets":1,"reps":15}]},"support":["planche_lean","pseudo_planche_pushup","scap_pushup","wrist_conditioning"]},{"id":"pl.tuck","order":1,"name":"Tuck planche","nameCs":"Skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.adv_tuck","order":2,"name":"Advanced tuck planche","nameCs":"Pokročilá skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.straddle","order":3,"name":"Straddle planche","nameCs":"Planche v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["planche_lean","pseudo_planche_pushup"],"estimate":true,"_poznamka":"Skok adv. tuck → straddle je velký; možná vložit half-lay / one-leg."},{"id":"pl.full","order":4,"name":"Full planche","nameCs":"Plná planche","measure":"hold","criterion":{"sets":3,"hold":8},"badge":"pl_full","estimate":true}],"assistOptions":["band"]},{"id":"iron_cross","name":"Iron cross","nameCs":"Iron cross (kříž)","pattern":"straight_arm_push","stress":"very_high","slot":"push","warning":"Nejrizikovější dovednost v katalogu (šlacha bicepsu, lokty, ramena). Odemyká se až po průpravě, postup jen s gumou a velmi pomalu. Žádné maximální pokusy bez gumy mimo test.","prerequisites":{"skills":[{"skillId":"back_lever","minLevel":"bl.adv_tuck"}],"estimate":true},"levels":[{"id":"ic.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"ring_support","sets":3,"hold":30},{"exerciseId":"rto_support","sets":3,"hold":20},{"exerciseId":"ring_dip","sets":3,"reps":10}]},"support":["ring_support","rto_support","ring_dip","cross_pulldown"]},{"id":"ic.rto_60","order":1,"name":"RTO support 3×30 s + cable cross","nameCs":"RTO opora 3×30 s","measure":"hold","exerciseId":"rto_support","criterion":{"sets":3,"hold":30},"support":["cross_pulldown"]},{"id":"ic.band_heavy","order":2,"name":"Band-assisted cross (heavy band)","nameCs":"Kříž se silnou gumou","measure":"assisted_hold","assist":"heavy","criterion":{"sets":3,"hold":10},"support":["cross_pulldown","rto_support"]},{"id":"ic.band_medium","order":3,"name":"Band-assisted cross (medium band)","nameCs":"Kříž se střední gumou","measure":"assisted_hold","assist":"medium","criterion":{"sets":3,"hold":10},"support":["cross_pulldown"]},{"id":"ic.band_light","order":4,"name":"Band-assisted cross (light band)","nameCs":"Kříž se slabou gumou","measure":"assisted_hold","assist":"light","criterion":{"sets":3,"hold":8},"support":["cross_pulldown"]},{"id":"ic.full","order":5,"name":"Iron cross","nameCs":"Plný kříž","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"ic_full","estimate":true}],"estimate":true},{"id":"muscle_up","name":"Muscle-up","nameCs":"Muscle-up","pattern":"pull_push","stress":"normal","slot":"pull","levels":[{"id":"mu.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":10},{"exerciseId":"dip","sets":1,"reps":12}]},"support":["pullup","dip","chest_to_bar"]},{"id":"mu.c2b","order":1,"name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","measure":"reps","exerciseId":"chest_to_bar","criterion":{"sets":3,"reps":5}},{"id":"mu.negative","order":2,"name":"Muscle-up negative","nameCs":"Negativní muscle-up","measure":"negative_reps","eccentricSec":5,"criterion":{"sets":3,"reps":3}},{"id":"mu.band","order":3,"name":"Band-assisted muscle-up","nameCs":"Muscle-up s gumou","measure":"assisted_reps","assist":"medium","criterion":{"sets":3,"reps":3}},{"id":"mu.bar_single","order":4,"name":"Strict bar muscle-up","nameCs":"Muscle-up na hrazdě (1)","measure":"reps","criterion":{"sets":3,"reps":1}},{"id":"mu.bar_3","order":5,"name":"Bar muscle-up ×3","nameCs":"Muscle-up na hrazdě 3×3","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_bar"},{"id":"mu.rings","order":6,"name":"Ring muscle-up","nameCs":"Muscle-up na kruzích","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_rings"}],"_poznamka":"Chce obojí (hrazda i kruhy). Po zvládnutí mu.bar_3 se kruhy střídají s hrazdou pro zpestření."},{"id":"handstand","name":"Handstand","nameCs":"Stojka","pattern":"balance","stress":"normal","slot":"warmup","practiceInWarmup":true,"levels":[{"id":"hs.wall_chest","order":1,"name":"Chest-to-wall handstand","nameCs":"Stojka čelem ke zdi","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.wall_60","order":2,"name":"Chest-to-wall 60 s","nameCs":"Stojka u zdi 60 s","measure":"hold","criterion":{"sets":2,"hold":60}},{"id":"hs.toe_pulls","order":3,"name":"Wall toe pulls","nameCs":"Odlepování od zdi","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_10","order":4,"name":"Freestanding handstand 10 s","nameCs":"Volná stojka 10 s","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_30","order":5,"name":"Freestanding handstand 30 s","nameCs":"Volná stojka 30 s","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.free_60","order":6,"name":"Freestanding handstand 60 s","nameCs":"Volná stojka 60 s","measure":"hold","criterion":{"sets":1,"hold":60},"badge":"hs_60"}]},{"id":"hspu","name":"Handstand push-up","nameCs":"Kliky ve stojce","pattern":"push_v","stress":"normal","slot":"push","prerequisites":{"skills":[{"skillId":"handstand","minLevel":"hs.wall_60"}]},"levels":[{"id":"hspu.pike","order":1,"name":"Pike push-up","nameCs":"Pike kliky","measure":"reps","exerciseId":"pike_pushup","criterion":{"sets":3,"reps":10}},{"id":"hspu.elevated_pike","order":2,"name":"Elevated pike push-up","nameCs":"Pike kliky s nohama na bedně","measure":"reps","criterion":{"sets":3,"reps":8}},{"id":"hspu.wall_negative","order":3,"name":"Wall HSPU negative","nameCs":"Negativní kliky ve stojce u zdi","measure":"negative_reps","eccentricSec":4,"criterion":{"sets":3,"reps":5}},{"id":"hspu.wall","order":4,"name":"Wall HSPU","nameCs":"Kliky ve stojce u zdi","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.wall_deficit","order":5,"name":"Deficit wall HSPU","nameCs":"Kliky ve stojce u zdi s deficitem","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.free","order":6,"name":"Freestanding HSPU","nameCs":"Volné kliky ve stojce","measure":"reps","criterion":{"sets":3,"reps":1},"badge":"hspu_free","estimate":true}]},{"id":"l_sit","name":"L-sit / V-sit","nameCs":"L-sed / V-sed","pattern":"compression","stress":"normal","slot":"other","levels":[{"id":"ls.tuck","order":1,"name":"Tuck L-sit","nameCs":"Skrčený L-sed","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.one_leg","order":2,"name":"One-leg L-sit","nameCs":"L-sed s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.l_sit","order":3,"name":"L-sit","nameCs":"L-sed","measure":"hold","criterion":{"sets":3,"hold":20},"support":["compression_lift","pike_stretch"],"badge":"l_sit_20"},{"id":"ls.l_sit_30","order":4,"name":"L-sit 30 s","nameCs":"L-sed 30 s","measure":"hold","criterion":{"sets":2,"hold":30}},{"id":"ls.high_l","order":5,"name":"High L-sit (45°)","nameCs":"Vysoký L-sed (45°)","measure":"hold","criterion":{"sets":3,"hold":10},"support":["compression_lift","pike_stretch"],"estimate":true},{"id":"ls.v_sit","order":6,"name":"V-sit","nameCs":"V-sed","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"v_sit","estimate":true}]},{"id":"human_flag","name":"Human flag","nameCs":"Human flag (vlajka)","pattern":"lateral","stress":"normal","slot":"other","equipmentNote":"Svislá tyč / žebřiny – v posilovně jsou (potvrzeno 17. 12. 2026).","levels":[{"id":"hf.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"side_plank","sets":1,"hold":45},{"exerciseId":"pullup","sets":1,"reps":8}]},"support":["side_plank"]},{"id":"hf.vertical","order":1,"name":"Vertical flag","nameCs":"Svislá vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.tuck","order":2,"name":"Tuck flag","nameCs":"Skrčená vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.adv_tuck","order":3,"name":"Advanced tuck / one-leg flag","nameCs":"Vlajka s jednou nohou","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.straddle","order":4,"name":"Straddle flag","nameCs":"Vlajka v roznožení","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.full","order":5,"name":"Full human flag","nameCs":"Plná vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":5},"badge":"hf_full"}]},{"id":"one_arm_pullup","name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","pattern":"pull_v","stress":"high","slot":"pull","warning":"Velká zátěž lokte (vnitřní epikondyl) a šlachy bicepsu. Nekombinovat ve stejném tréninku s těžkými shyby s váhou.","prerequisites":{"strength":[{"exerciseId":"pullup_weighted","addedKgOfBodyweight":0.3,"reps":5}],"estimate":true},"levels":[{"id":"oap.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":12}]},"support":["pullup_weighted","scap_pull"]},{"id":"oap.archer","order":1,"name":"Archer pull-up","nameCs":"Lukostřelecké shyby","measure":"reps_per_side","exerciseId":"archer_pullup","criterion":{"sets":3,"reps":3}},{"id":"oap.negative","order":2,"name":"One-arm negative","nameCs":"Negativní shyb na jedné ruce","measure":"negative_reps","eccentricSec":5,"perSide":true,"criterion":{"sets":3,"reps":2}},{"id":"oap.assisted","order":3,"name":"Assisted one-arm pull-up","nameCs":"Shyb na jedné ruce s dopomocí (ručník/guma)","measure":"assisted_reps","assist":"light","perSide":true,"criterion":{"sets":3,"reps":3}},{"id":"oap.single","order":4,"name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","measure":"reps","perSide":true,"criterion":{"sets":3,"reps":1},"badge":"oap"}]}],"_platforma":{"device":"iPhone (iOS, PWA z plochy)","vibration":false,"_poznamka":"Na iOS nefunguje navigator.vibrate – konec pauzy hlásit zvukem (Web Audio) a vizuálně."},"_vybaveni":{"microplatesKg":1.25,"doubleCable":true,"verticalPole":true,"bands":["heavy","medium","light"],"_poznamka":"Potvrzeno 17. 12. 2026."}}/*CATALOG@@*/;
+const CATALOG = /*@@CATALOG*/{"catalogVersion":1,"_poznamka":"První verze katalogu (17. 12. 2026). Všechna čísla (kritéria, rozsahy, pauzy, odhady času) jsou návrh k odsouhlasení. Položky s \"estimate\": true jsou slabší odhady, které chci s tebou probrat. ID jsou stabilní – uživatelská data se na ně odkazují, proto se nikdy nepřejmenovávají, jen přidávají nebo označují \"deprecated\".","measureTypes":{"weight_reps":"Váha činky (kg) × opakování","added_weight_reps":"Přidaná váha k tělesné (kg) × opakování; pro 1RM se počítá tělesná + přidaná","reps":"Opakování vlastní vahou","reps_per_side":"Opakování na každou stranu","hold":"Výdrž v sekundách","hold_per_side":"Výdrž v sekundách na každou stranu","assisted_reps":"Opakování s gumou (assist: heavy | medium | light)","assisted_hold":"Výdrž s gumou (assist: heavy | medium | light)","negative_reps":"Negativní opakování, cílová délka spouštění v sekundách","time":"Čas v minutách (rozcvička, zklidnění)"},"restProfiles":{"heavy":{"label":"Těžká síla (1–5 opak.)","minSec":180,"maxSec":240,"defaultSec":180},"volume":{"label":"Síla / objem (6–12 opak.)","minSec":90,"maxSec":120,"defaultSec":105},"skill":{"label":"Kalistenické dovednosti","minSec":120,"maxSec":180,"defaultSec":150},"accessory":{"label":"Doplňkové cviky","minSec":60,"maxSec":90,"defaultSec":75},"none":{"label":"Bez pauzy (rozcvička)","minSec":0,"maxSec":30,"defaultSec":15}},"_restRule":"Silové cviky: pokud je spodní hranice rozsahu opakování ≤ 5 → heavy, jinak volume. Kalistenické úrovně → skill. Doplňky → accessory.","setDurationEstimates":{"_poznamka":"Odhad trvání jedné série bez pauzy, pro výpočet délky tréninku.","estimate":true,"weight_reps_perRepSec":4,"weight_reps_setupSec":20,"reps_perRepSec":3,"hold_overheadSec":15,"warmupRampSetsMain":4,"warmupRampSetSec":60},"exercises":[{"id":"squat","name":"Back squat","nameCs":"Dřep s činkou","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"squat","equipment":["barbell","rack"],"incrementKg":5,"risk":["knees","lower_back"]},{"id":"deadlift","name":"Deadlift","nameCs":"Mrtvý tah","category":"strength","measure":"weight_reps","bodyRegion":"lower","pattern":"hinge","equipment":["barbell"],"incrementKg":5,"risk":["lower_back"]},{"id":"bench","name":"Bench press","nameCs":"Bench press","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_h","equipment":["barbell","bench"],"incrementKg":2.5,"risk":["shoulders"]},{"id":"ohp","name":"Overhead press","nameCs":"Tlak nad hlavu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["barbell","rack"],"incrementKg":2.5,"risk":["shoulders","lower_back"],"_poznamka":"Skok 2,5 kg: nejmenší kotouč v posilovně je 1,25 kg (jeden na každou stranu), menší skok nejde naložit (Sebastian, 19. 12. 2026). Původně 1,25 kg z trenérské kontroly 17. 12."},{"id":"dip_weighted","name":"Weighted dip","nameCs":"Dipy s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"push_v","equipment":["parallel_bars","dip_belt"],"incrementKg":2.5,"risk":["shoulders","elbows"]},{"id":"pullup_weighted","name":"Weighted pull-up","nameCs":"Shyby s váhou","category":"strength","measure":"added_weight_reps","bodyRegion":"upper","pattern":"pull_v","equipment":["bar","dip_belt"],"incrementKg":2.5,"risk":["elbows"]},{"id":"row_barbell","name":"Barbell row","nameCs":"Přítahy s činkou v předklonu","category":"strength","measure":"weight_reps","bodyRegion":"upper","pattern":"pull_h","equipment":["barbell"],"incrementKg":2.5,"risk":["lower_back"],"deprecated":true,"_poznamka":"Ze základního plánu vyřazeno (17. 12. 2026): „přítahy“ v zadání = shyby se závažím na pásu (pullup_weighted). ID zůstává kvůli stabilitě."},{"id":"hanging_leg_raise","name":"Hanging leg raise","nameCs":"Zvedání nohou ve visu","category":"accessory","measure":"reps","pattern":"core","equipment":["bar"]},{"id":"hollow_hold","name":"Hollow body hold","nameCs":"Hollow body výdrž","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"arch_hold","name":"Arch hold","nameCs":"Arch výdrž (superman)","category":"accessory","measure":"hold","pattern":"core","equipment":[]},{"id":"compression_lift","name":"Seated compression lift","nameCs":"Zvedání nohou v sedu (komprese)","category":"accessory","measure":"reps","pattern":"core","equipment":[]},{"id":"side_plank","name":"Side plank","nameCs":"Boční plank","category":"accessory","measure":"hold_per_side","pattern":"core","equipment":[]},{"id":"pullup","name":"Pull-up","nameCs":"Shyby (vlastní vaha)","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"chest_to_bar","name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"archer_pullup","name":"Archer pull-up","nameCs":"Lukostřelecké shyby","category":"accessory","measure":"reps_per_side","pattern":"pull_v","equipment":["bar"]},{"id":"dip","name":"Dip","nameCs":"Dipy (vlastní vaha)","category":"accessory","measure":"reps","pattern":"push_v","equipment":["parallel_bars"]},{"id":"ring_row","name":"Ring row","nameCs":"Přítahy na kruzích","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["rings"]},{"id":"tuck_fl_row","name":"Tuck front lever row","nameCs":"Přítahy ve skrčeném front leveru","category":"accessory","measure":"reps","pattern":"pull_h","equipment":["bar","rings"]},{"id":"scap_pull","name":"Scapula pull-up","nameCs":"Lopatkové shyby","category":"accessory","measure":"reps","pattern":"pull_v","equipment":["bar"]},{"id":"scap_pushup","name":"Scapula push-up","nameCs":"Lopatkové kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[]},{"id":"pseudo_planche_pushup","name":"Pseudo planche push-up","nameCs":"Pseudo planche kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[],"risk":["wrists"]},{"id":"planche_lean","name":"Planche lean","nameCs":"Planche lean (předklon v opoře)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":[],"risk":["wrists","elbows"]},{"id":"german_hang","name":"German hang","nameCs":"German hang","category":"accessory","measure":"hold","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders","biceps_tendon"]},{"id":"skin_the_cat","name":"Skin the cat","nameCs":"Skin the cat","category":"accessory","measure":"reps","pattern":"straight_arm_pull","equipment":["rings","bar"],"risk":["shoulders"]},{"id":"ring_support","name":"Ring support hold","nameCs":"Opora na kruzích","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"]},{"id":"rto_support","name":"RTO support hold","nameCs":"Opora na kruzích s vytočením (RTO)","category":"accessory","measure":"hold","pattern":"straight_arm_push","equipment":["rings"],"risk":["elbows","biceps_tendon"]},{"id":"ring_dip","name":"Ring dip","nameCs":"Dipy na kruzích","category":"accessory","measure":"reps","pattern":"push_v","equipment":["rings"],"risk":["shoulders"]},{"id":"pike_pushup","name":"Pike push-up","nameCs":"Pike kliky","category":"accessory","measure":"reps","pattern":"push_v","equipment":[]},{"id":"straight_arm_pulldown","name":"Straight-arm pulldown","nameCs":"Stahování s rovnými pažemi (kladka/guma)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_pull","equipment":["cable","band"]},{"id":"cross_pulldown","name":"Cable iron cross pulldown","nameCs":"Kladka – stahování do kříže (rovné paže)","category":"accessory","measure":"weight_reps","pattern":"straight_arm_push","equipment":["cable"],"risk":["elbows","biceps_tendon"]},{"id":"reverse_lunge","name":"Reverse lunge","nameCs":"Výpady vzad","category":"accessory","measure":"reps_per_side","pattern":"squat","equipment":[],"risk":["knees"]},{"id":"single_leg_bridge","name":"Single-leg glute bridge","nameCs":"Most na jedné noze","category":"accessory","measure":"reps_per_side","pattern":"hinge","equipment":[]},{"id":"diamond_pushup","name":"Diamond push-up","nameCs":"Diamantové kliky","category":"accessory","measure":"reps","pattern":"push_h","equipment":[],"risk":["wrists","elbows"]},{"id":"wrist_conditioning","name":"Wrist conditioning","nameCs":"Průprava zápěstí","category":"warmup","measure":"time","pattern":"mobility","equipment":[]},{"id":"band_dislocate","name":"Band dislocates","nameCs":"Přetáčení s gumou","category":"warmup","measure":"reps","pattern":"mobility","equipment":["band"]},{"id":"cat_cow","name":"Cat-cow","nameCs":"Kočka–kráva","category":"warmup","measure":"reps","pattern":"mobility","equipment":[]},{"id":"deep_squat_hold","name":"Deep squat hold","nameCs":"Výdrž v hlubokém dřepu","category":"warmup","measure":"hold","pattern":"mobility","equipment":[]},{"id":"general_warmup","name":"General warm-up","nameCs":"Obecné zahřátí (kolo, švihadlo…)","category":"warmup","measure":"time","pattern":"cardio","equipment":[]},{"id":"pike_stretch","name":"Pike stretch","nameCs":"Protažení v předklonu (pike)","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"chest_shoulder_stretch","name":"Chest & shoulder stretch","nameCs":"Protažení hrudníku a ramen","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"forearm_stretch","name":"Forearm stretch","nameCs":"Protažení předloktí","category":"cooldown","measure":"hold","pattern":"mobility","equipment":[]},{"id":"leg_press","name":"Leg press","nameCs":"Leg press","category":"swap","measure":"weight_reps","equipment":["machine"],"risk":["knees"]},{"id":"hack_squat","name":"Hack squat machine","nameCs":"Hacken dřep na stroji","category":"swap","measure":"weight_reps","equipment":["machine"],"risk":["knees"]},{"id":"split_db","name":"Dumbbell split squat","nameCs":"Výpad na místě s jednoručkami","category":"swap","measure":"weight_reps","equipment":["dumbbells"],"risk":["knees"]},{"id":"db_bench","name":"Dumbbell bench press","nameCs":"Tlak s jednoručkami na lavici","category":"swap","measure":"weight_reps","equipment":["dumbbells"],"risk":["shoulders"]},{"id":"chest_press","name":"Chest press machine","nameCs":"Tlak na prsa na stroji","category":"swap","measure":"weight_reps","equipment":["machine"]},{"id":"rdl_db","name":"Dumbbell Romanian deadlift","nameCs":"Rumunský mrtvý tah s jednoručkami","category":"swap","measure":"weight_reps","equipment":["dumbbells"],"risk":["lower_back"]},{"id":"hip_thrust_m","name":"Hip thrust machine","nameCs":"Hip thrust na stroji","category":"swap","measure":"weight_reps","equipment":["machine"]},{"id":"back_ext","name":"Back extension","nameCs":"Záklony na lavici (hyperextenze)","category":"swap","measure":"reps","equipment":["back_ext_bench"],"risk":["lower_back"]},{"id":"db_press","name":"Dumbbell shoulder press","nameCs":"Tlak s jednoručkami nad hlavu","category":"swap","measure":"weight_reps","equipment":["dumbbells"],"risk":["shoulders"]},{"id":"shoulder_press","name":"Shoulder press machine","nameCs":"Tlak nad hlavu na stroji","category":"swap","measure":"weight_reps","equipment":["machine"],"risk":["shoulders"]},{"id":"lat_pulldown","name":"Lat pulldown","nameCs":"Stahování kladky k hrudníku","category":"swap","measure":"weight_reps","equipment":["machine"]},{"id":"seated_row","name":"Seated cable row","nameCs":"Přitahování kladky vsedě","category":"swap","measure":"weight_reps","equipment":["machine"]},{"id":"db_row","name":"One arm dumbbell row","nameCs":"Přítahy jednoručky v opoře","category":"swap","measure":"weight_reps","equipment":["dumbbells"]},{"id":"row_m","name":"Chest supported row machine","nameCs":"Přítahy na stroji s oporou hrudníku","category":"swap","measure":"weight_reps","equipment":["machine"]}],"strengthPlan":{"_poznamka":"Výchozí rozsahy pro dvojitou progresi. Session B1 a B2 se střídají. B1 má jako vodorovný tah přítahy na kruzích (doplněk, 3×8–12, pauza accessory).","lifts":{"squat":{"sets":3,"repMin":5,"repMax":8},"bench":{"sets":3,"repMin":5,"repMax":8},"deadlift":{"sets":3,"repMin":4,"repMax":6,"estimate":true},"ohp":{"sets":3,"repMin":5,"repMax":8},"dip_weighted":{"sets":3,"repMin":6,"repMax":10},"pullup_weighted":{"sets":3,"repMin":5,"repMax":8}},"templates":{"B1":{"main":["squat","bench"],"accessories":["ring_row","dip_weighted"]},"B2":{"main":["deadlift","ohp"],"accessories":["pullup_weighted","hanging_leg_raise"]}},"warmup":["general_warmup","band_dislocate","cat_cow","deep_squat_hold"],"cooldown":["chest_shoulder_stretch","pike_stretch"]},"calisthenicsPlan":{"_poznamka":"Výběr dovedností do tréninku A: viz pravidla v datovy-model.md, kap. 4.5.","maxSkillsPerSession":3,"maxHighStressSkillsPerSession":1,"warmup":["general_warmup","wrist_conditioning","band_dislocate","scap_pull","scap_pushup"],"cooldown":["forearm_stretch","chest_shoulder_stretch","pike_stretch"],"templates":{"A1":{"focus":"pull","skills":"až 2 dovednosti se slot=pull + 1 se slot=other"},"A2":{"focus":"push","skills":"až 2 dovednosti se slot=push + 1 se slot=other"},"handstandPractice":"5 min stojky na konci rozcvičky v každém tréninku A"}},"stressRules":{"_poznamka":"Kolik po sobě jdoucích tréninků se splněným kritériem je potřeba a minimální doba na úrovni. Přísnější pro planche a iron cross (šlachy, lokty).","normal":{"sessionsToPass":2,"minWeeksOnLevel":0,"maxHoldIncreasePerSessionSec":2},"high":{"sessionsToPass":3,"minWeeksOnLevel":3,"maxHoldIncreasePerSessionSec":1,"estimate":true},"very_high":{"sessionsToPass":3,"minWeeksOnLevel":6,"maxHoldIncreasePerSessionSec":1,"mandatoryPrep":true,"estimate":true}},"skills":[{"id":"front_lever","name":"Front lever","nameCs":"Front lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","levels":[{"id":"fl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":8},{"exerciseId":"hollow_hold","sets":1,"hold":30}]},"support":["scap_pull","hollow_hold","ring_row"]},{"id":"fl.tuck","order":1,"name":"Tuck front lever","nameCs":"Skrčený front lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown","hollow_hold"]},{"id":"fl.adv_tuck","order":2,"name":"Advanced tuck front lever","nameCs":"Pokročilý skrčený FL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.one_leg","order":3,"name":"One-leg front lever","nameCs":"FL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10},"support":["tuck_fl_row","straight_arm_pulldown"]},{"id":"fl.straddle","order":4,"name":"Straddle front lever","nameCs":"FL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["straight_arm_pulldown","pullup_weighted"]},{"id":"fl.full","order":5,"name":"Full front lever","nameCs":"Plný front lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"fl_full"}],"assistOptions":["band"],"negativeExerciseNote":"Negativy: spouštění ze shybu do FL dané úrovně (5 s)."},{"id":"back_lever","name":"Back lever","nameCs":"Back lever","pattern":"straight_arm_pull","stress":"normal","slot":"pull","warning":"Zatěžuje šlachu bicepsu a přední rameno. Začínat German hangem, žádné švihy do polohy.","levels":[{"id":"bl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"german_hang","sets":3,"hold":15},{"exerciseId":"skin_the_cat","sets":1,"reps":5}]},"support":["german_hang","skin_the_cat","arch_hold"]},{"id":"bl.tuck","order":1,"name":"Tuck back lever","nameCs":"Skrčený back lever","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang","skin_the_cat"]},{"id":"bl.adv_tuck","order":2,"name":"Advanced tuck back lever","nameCs":"Pokročilý skrčený BL","measure":"hold","criterion":{"sets":3,"hold":10},"support":["german_hang"]},{"id":"bl.one_leg","order":3,"name":"One-leg back lever","nameCs":"BL s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.straddle","order":4,"name":"Straddle back lever","nameCs":"BL v roznožení","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"bl.full","order":5,"name":"Full back lever","nameCs":"Plný back lever","measure":"hold","criterion":{"sets":3,"hold":10},"badge":"bl_full"}]},{"id":"planche","name":"Planche","nameCs":"Planche","pattern":"straight_arm_push","stress":"high","slot":"push","warning":"Vysoké zatížení zápěstí, loktů a šlachy bicepsu. Pomalý postup, povinná průprava zápěstí v každé rozcvičce. Při bolesti loktů/zápěstí appka úroveň nepouští dál a nabídne vynechání.","levels":[{"id":"pl.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"planche_lean","sets":3,"hold":20},{"exerciseId":"pseudo_planche_pushup","sets":3,"reps":8},{"exerciseId":"dip","sets":1,"reps":15}]},"support":["planche_lean","pseudo_planche_pushup","scap_pushup","wrist_conditioning"]},{"id":"pl.tuck","order":1,"name":"Tuck planche","nameCs":"Skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.adv_tuck","order":2,"name":"Advanced tuck planche","nameCs":"Pokročilá skrčená planche","measure":"hold","criterion":{"sets":3,"hold":12},"support":["planche_lean","pseudo_planche_pushup"]},{"id":"pl.straddle","order":3,"name":"Straddle planche","nameCs":"Planche v roznožení","measure":"hold","criterion":{"sets":3,"hold":10},"support":["planche_lean","pseudo_planche_pushup"],"estimate":true,"_poznamka":"Skok adv. tuck → straddle je velký; možná vložit half-lay / one-leg."},{"id":"pl.full","order":4,"name":"Full planche","nameCs":"Plná planche","measure":"hold","criterion":{"sets":3,"hold":8},"badge":"pl_full","estimate":true}],"assistOptions":["band"]},{"id":"iron_cross","name":"Iron cross","nameCs":"Iron cross (kříž)","pattern":"straight_arm_push","stress":"very_high","slot":"push","warning":"Nejrizikovější dovednost v katalogu (šlacha bicepsu, lokty, ramena). Odemyká se až po průpravě, postup jen s gumou a velmi pomalu. Žádné maximální pokusy bez gumy mimo test.","prerequisites":{"skills":[{"skillId":"back_lever","minLevel":"bl.adv_tuck"}],"estimate":true},"levels":[{"id":"ic.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"ring_support","sets":3,"hold":30},{"exerciseId":"rto_support","sets":3,"hold":20},{"exerciseId":"ring_dip","sets":3,"reps":10}]},"support":["ring_support","rto_support","ring_dip","cross_pulldown"]},{"id":"ic.rto_60","order":1,"name":"RTO support 3×30 s + cable cross","nameCs":"RTO opora 3×30 s","measure":"hold","exerciseId":"rto_support","criterion":{"sets":3,"hold":30},"support":["cross_pulldown"]},{"id":"ic.band_heavy","order":2,"name":"Band-assisted cross (heavy band)","nameCs":"Kříž se silnou gumou","measure":"assisted_hold","assist":"heavy","criterion":{"sets":3,"hold":10},"support":["cross_pulldown","rto_support"]},{"id":"ic.band_medium","order":3,"name":"Band-assisted cross (medium band)","nameCs":"Kříž se střední gumou","measure":"assisted_hold","assist":"medium","criterion":{"sets":3,"hold":10},"support":["cross_pulldown"]},{"id":"ic.band_light","order":4,"name":"Band-assisted cross (light band)","nameCs":"Kříž se slabou gumou","measure":"assisted_hold","assist":"light","criterion":{"sets":3,"hold":8},"support":["cross_pulldown"]},{"id":"ic.full","order":5,"name":"Iron cross","nameCs":"Plný kříž","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"ic_full","estimate":true}],"estimate":true},{"id":"muscle_up","name":"Muscle-up","nameCs":"Muscle-up","pattern":"pull_push","stress":"normal","slot":"pull","levels":[{"id":"mu.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":10},{"exerciseId":"dip","sets":1,"reps":12}]},"support":["pullup","dip","chest_to_bar"]},{"id":"mu.c2b","order":1,"name":"Chest-to-bar pull-up","nameCs":"Shyby k hrudi","measure":"reps","exerciseId":"chest_to_bar","criterion":{"sets":3,"reps":5}},{"id":"mu.negative","order":2,"name":"Muscle-up negative","nameCs":"Negativní muscle-up","measure":"negative_reps","eccentricSec":5,"criterion":{"sets":3,"reps":3}},{"id":"mu.band","order":3,"name":"Band-assisted muscle-up","nameCs":"Muscle-up s gumou","measure":"assisted_reps","assist":"medium","criterion":{"sets":3,"reps":3}},{"id":"mu.bar_single","order":4,"name":"Strict bar muscle-up","nameCs":"Muscle-up na hrazdě (1)","measure":"reps","criterion":{"sets":3,"reps":1}},{"id":"mu.bar_3","order":5,"name":"Bar muscle-up ×3","nameCs":"Muscle-up na hrazdě 3×3","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_bar"},{"id":"mu.rings","order":6,"name":"Ring muscle-up","nameCs":"Muscle-up na kruzích","measure":"reps","criterion":{"sets":3,"reps":3},"badge":"mu_rings"}],"_poznamka":"Chce obojí (hrazda i kruhy). Po zvládnutí mu.bar_3 se kruhy střídají s hrazdou pro zpestření."},{"id":"handstand","name":"Handstand","nameCs":"Stojka","pattern":"balance","stress":"normal","slot":"warmup","practiceInWarmup":true,"levels":[{"id":"hs.wall_chest","order":1,"name":"Chest-to-wall handstand","nameCs":"Stojka čelem ke zdi","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.wall_60","order":2,"name":"Chest-to-wall 60 s","nameCs":"Stojka u zdi 60 s","measure":"hold","criterion":{"sets":2,"hold":60}},{"id":"hs.toe_pulls","order":3,"name":"Wall toe pulls","nameCs":"Odlepování od zdi","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_10","order":4,"name":"Freestanding handstand 10 s","nameCs":"Volná stojka 10 s","measure":"hold","criterion":{"sets":3,"hold":10}},{"id":"hs.free_30","order":5,"name":"Freestanding handstand 30 s","nameCs":"Volná stojka 30 s","measure":"hold","criterion":{"sets":3,"hold":30}},{"id":"hs.free_60","order":6,"name":"Freestanding handstand 60 s","nameCs":"Volná stojka 60 s","measure":"hold","criterion":{"sets":1,"hold":60},"badge":"hs_60"}]},{"id":"hspu","name":"Handstand push-up","nameCs":"Kliky ve stojce","pattern":"push_v","stress":"normal","slot":"push","prerequisites":{"skills":[{"skillId":"handstand","minLevel":"hs.wall_60"}]},"levels":[{"id":"hspu.pike","order":1,"name":"Pike push-up","nameCs":"Pike kliky","measure":"reps","exerciseId":"pike_pushup","criterion":{"sets":3,"reps":10}},{"id":"hspu.elevated_pike","order":2,"name":"Elevated pike push-up","nameCs":"Pike kliky s nohama na bedně","measure":"reps","criterion":{"sets":3,"reps":8}},{"id":"hspu.wall_negative","order":3,"name":"Wall HSPU negative","nameCs":"Negativní kliky ve stojce u zdi","measure":"negative_reps","eccentricSec":4,"criterion":{"sets":3,"reps":5}},{"id":"hspu.wall","order":4,"name":"Wall HSPU","nameCs":"Kliky ve stojce u zdi","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.wall_deficit","order":5,"name":"Deficit wall HSPU","nameCs":"Kliky ve stojce u zdi s deficitem","measure":"reps","criterion":{"sets":3,"reps":5}},{"id":"hspu.free","order":6,"name":"Freestanding HSPU","nameCs":"Volné kliky ve stojce","measure":"reps","criterion":{"sets":3,"reps":1},"badge":"hspu_free","estimate":true}]},{"id":"l_sit","name":"L-sit / V-sit","nameCs":"L-sed / V-sed","pattern":"compression","stress":"normal","slot":"other","levels":[{"id":"ls.tuck","order":1,"name":"Tuck L-sit","nameCs":"Skrčený L-sed","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.one_leg","order":2,"name":"One-leg L-sit","nameCs":"L-sed s jednou nohou","measure":"hold","criterion":{"sets":3,"hold":15},"support":["compression_lift"]},{"id":"ls.l_sit","order":3,"name":"L-sit","nameCs":"L-sed","measure":"hold","criterion":{"sets":3,"hold":20},"support":["compression_lift","pike_stretch"],"badge":"l_sit_20"},{"id":"ls.l_sit_30","order":4,"name":"L-sit 30 s","nameCs":"L-sed 30 s","measure":"hold","criterion":{"sets":2,"hold":30}},{"id":"ls.high_l","order":5,"name":"High L-sit (45°)","nameCs":"Vysoký L-sed (45°)","measure":"hold","criterion":{"sets":3,"hold":10},"support":["compression_lift","pike_stretch"],"estimate":true},{"id":"ls.v_sit","order":6,"name":"V-sit","nameCs":"V-sed","measure":"hold","criterion":{"sets":3,"hold":5},"badge":"v_sit","estimate":true}]},{"id":"human_flag","name":"Human flag","nameCs":"Human flag (vlajka)","pattern":"lateral","stress":"normal","slot":"other","equipmentNote":"Svislá tyč / žebřiny – v posilovně jsou (potvrzeno 17. 12. 2026).","levels":[{"id":"hf.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"side_plank","sets":1,"hold":45},{"exerciseId":"pullup","sets":1,"reps":8}]},"support":["side_plank"]},{"id":"hf.vertical","order":1,"name":"Vertical flag","nameCs":"Svislá vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.tuck","order":2,"name":"Tuck flag","nameCs":"Skrčená vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":10}},{"id":"hf.adv_tuck","order":3,"name":"Advanced tuck / one-leg flag","nameCs":"Vlajka s jednou nohou","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.straddle","order":4,"name":"Straddle flag","nameCs":"Vlajka v roznožení","measure":"hold_per_side","criterion":{"sets":3,"hold":8}},{"id":"hf.full","order":5,"name":"Full human flag","nameCs":"Plná vlajka","measure":"hold_per_side","criterion":{"sets":3,"hold":5},"badge":"hf_full"}]},{"id":"one_arm_pullup","name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","pattern":"pull_v","stress":"high","slot":"pull","warning":"Velká zátěž lokte (vnitřní epikondyl) a šlachy bicepsu. Nekombinovat ve stejném tréninku s těžkými shyby s váhou.","prerequisites":{"strength":[{"exerciseId":"pullup_weighted","addedKgOfBodyweight":0.3,"reps":5}],"estimate":true},"levels":[{"id":"oap.0","order":0,"name":"Prep","nameCs":"Průprava","gate":true,"criterion":{"all":[{"exerciseId":"pullup","sets":1,"reps":12}]},"support":["pullup_weighted","scap_pull"]},{"id":"oap.archer","order":1,"name":"Archer pull-up","nameCs":"Lukostřelecké shyby","measure":"reps_per_side","exerciseId":"archer_pullup","criterion":{"sets":3,"reps":3}},{"id":"oap.negative","order":2,"name":"One-arm negative","nameCs":"Negativní shyb na jedné ruce","measure":"negative_reps","eccentricSec":5,"perSide":true,"criterion":{"sets":3,"reps":2}},{"id":"oap.assisted","order":3,"name":"Assisted one-arm pull-up","nameCs":"Shyb na jedné ruce s dopomocí (ručník/guma)","measure":"assisted_reps","assist":"light","perSide":true,"criterion":{"sets":3,"reps":3}},{"id":"oap.single","order":4,"name":"One-arm pull-up","nameCs":"Shyb na jedné ruce","measure":"reps","perSide":true,"criterion":{"sets":3,"reps":1},"badge":"oap"}]}],"_platforma":{"device":"iPhone (iOS, PWA z plochy)","vibration":false,"_poznamka":"Na iOS nefunguje navigator.vibrate – konec pauzy hlásit zvukem (Web Audio) a vizuálně."},"_vybaveni":{"microplatesKg":1.25,"doubleCable":true,"verticalPole":true,"bands":["heavy","medium","light"],"_poznamka":"Potvrzeno 17. 12. 2026."}}/*CATALOG@@*/;
 
 const APP_ID = 'treningapp';
 const SCHEMA_VERSION = 1;
@@ -888,13 +891,16 @@ $app.addEventListener('click', async e => {
       ACT.cur = firstOpen() || { i:ACT.s.plan.length, k:0 }; resetInput(); await persistAct(); render(); scrollTo(0,0); break; }
     case 'jump': {
       const i = Number(v), it = ACT.s.plan[i];
-      if(it.skipped){ it.skipped = false; }
+      if(it.skipped){ it.skipped = false; delete it.pain; }
       if(itemDone(it)) break;
       ACT.cur = { i, k:itemSets(it.id).length }; resetInput(); await persistAct(); render(); scrollTo(0,0); break; }
     case 'skip-item': {
       const it = curItem(); if(!it) break;
       it.skipped = true; ACT.cur = firstOpen() || { i:ACT.s.plan.length, k:0 }; resetInput(); await persistAct(); render(); scrollTo(0,0);
       toast('Cvik přeskočen. Klepnutím v plánu se k němu můžeš vrátit.'); break; }
+    case 'swap': swapSheet(); break;
+    case 'pain': painSheet(); break;
+    case 'ex-detail': exDetail(Number(v)); break;
     case 'edit-set': editSetSheet(id); break;
     case 'adj': {
       audioResume();
@@ -1041,6 +1047,21 @@ const P_CROSS = (o={}) => ({ t:-90, a:[0,0], a2:[180,180], l:[90,90], eq:[['ring
 const P_MU_TOP = eq => ({ t:-90, a:[90,90], l:[90,90], eq:[[eq,'w']], arrow:'up' });
 
 const FIG = {
+  // ---- náhradní cviky (2.5.0) ----
+  leg_press:{ p:[48,66], t:-140, a:[70,40], l:[-75,-15], eq:[['sled','f'],['seat','p']], arrow:'up' },
+  hack_squat:{ p:[48,62], t:-115, a:[40,-60], l:[-5,95], eq:[['backpad','p','n'],['sled2','f'],['floor','f']], arrow:'up' },
+  split_db:{ p:[55,58], t:-88, a:[95,85], l:[20,92], l2:[110,160], eq:[['db','w'],['floor','f']], arrow:'down' },
+  db_bench:{ p:[55,60], t:180, a:[-90,-90], l:[15,100], eq:[['db','w'],['bench','p'],['floor','f']], arrow:'up' },
+  chest_press:{ p:[50,60], t:-95, a:[20,-15], l:[0,90], eq:[['seat','p'],['mbar','w'],['floor','f']], arrow:'fwd' },
+  rdl_db:{ p:[45,52], t:-12, a:[95,95], l:[80,95], eq:[['db','w'],['floor','f']], arrow:'up' },
+  hip_thrust_m:{ p:[60,56], t:172, a:[60,10], l:[5,88], eq:[['bench','n',[14,0]],['pad','p',[0,-7]],['floor','f']], arrow:'up' },
+  back_ext:{ p:[58,48], t:12, a:[120,-40], l:[132,132], eq:[['pad','p',[-4,8]],['floor','f']], arrow:'up' },
+  db_press:{ t:-90, a:[-40,-90], a2:[-140,-90], l:[80,90], l2:[100,90], eq:[['db','w'],['db','w2'],['floor','f']], front:true, arrow:'up' },
+  shoulder_press:{ p:[50,62], t:-90, a:[-35,-90], l:[0,90], eq:[['seat','p'],['mbarh','w'],['floor','f']], arrow:'up' },
+  lat_pulldown:{ p:[55,66], t:-95, a:[-35,-100], l:[0,90], eq:[['seat','p'],['cable','w',[0,-26]],['mbarh','w'],['floor','f']], arrow:'down' },
+  seated_row:{ p:[46,64], t:-92, a:[60,-15], l:[-12,25], eq:[['seat','p'],['cable','w',[36,0]],['mbar','w'],['floor',[0,84]]], arrow:'back' },
+  db_row:{ p:[48,50], t:-12, a:[80,80], a2:[190,75], l:[85,95], eq:[['db','w2'],['boxf','w','f'],['floor','f']], arrow:'up' },
+  row_m:{ p:[46,62], t:-78, a:[70,-15], l:[15,90], eq:[['seat','p'],['pad','n',[8,8]],['mbar','w'],['floor','f']], arrow:'back' },
   // ---- síla ----
   squat:{ p:[55,62], t:-55, a:[150,-60], l:[5,100], eq:[['barbell','n',[-7,3]],['floor','f']], arrow:'up' },
   deadlift:{ p:[50,52], t:-40, a:[90,90], l:[50,110], eq:[['barbell','w'],['floor','f']], arrow:'up' },
@@ -1127,7 +1148,7 @@ function figSvg(f, cls='fig'){
   const arm = a => { const e = mv(n, a[0], SEG.ua); return [e, mv(e, a[1], SEG.fa)]; };
   const leg = l => { const k = mv(p, l[0], SEG.th); return [k, mv(k, l[1], SEG.sh)]; };
   const A = arm(f.a), A2 = f.a2 ? arm(f.a2) : null, Lg = leg(f.l), L2 = f.l2 ? leg(f.l2) : null;
-  const anchors = { w:A[1], w2:(A2 || A)[1], f:Lg[1], f2:(L2 || Lg)[1], n, p };
+  const anchors = { e:A[0], k:Lg[0], w:A[1], w2:(A2 || A)[1], f:Lg[1], f2:(L2 || Lg)[1], n, p };
   const at = x => Array.isArray(x) ? x : anchors[x];
   const pts = [p, n, h, ...A, ...Lg, ...(A2 || []), ...(L2 || [])];
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
@@ -1139,11 +1160,20 @@ function figSvg(f, cls='fig'){
     if(type === 'hbar'){ eqSvg.push(`<line x1="${x0}" y1="${q[1]}" x2="${x1}" y2="${q[1]}" class="eq"/>`); }
     if(type === 'rings'){ eqSvg.push(`<line x1="${q[0]}" y1="${q[1] - 4}" x2="${q[0]}" y2="${q[1] - 30}" class="strap"/><circle cx="${q[0]}" cy="${q[1]}" r="4" class="eq2"/>`); y0 = Math.min(y0, q[1] - 30); }
     if(type === 'pbars'){ eqSvg.push(`<line x1="${q[0] - 18}" y1="${q[1] + 1}" x2="${q[0] + 18}" y2="${q[1] + 1}" class="eq"/><line x1="${q[0] - 14}" y1="${q[1] + 1}" x2="${q[0] - 14}" y2="${q[1] + 40}" class="strap"/><line x1="${q[0] + 14}" y1="${q[1] + 1}" x2="${q[0] + 14}" y2="${q[1] + 40}" class="strap"/>`); y1 = Math.max(y1, q[1] + 40); }
-    if(type === 'floor'){ y1 = Math.max(y1, q[1] + 6); eqSvg.push({ floor:q[1] + 1 }); }
+    if(type === 'floor'){ y1 = Math.max(y1, q[1] + 6); eqSvg.push({ floor:q[1] + 1 + (extra ? extra[1] : 0) }); }
     if(type === 'wall'){ eqSvg.push({ wall:q[0] + 1 }); x1 = Math.max(x1, q[0] + 4); }
     if(type === 'pole'){ eqSvg.push({ pole:q[0] - 2 }); x0 = Math.min(x0, q[0] - 6); }
     if(type === 'barbell'){ if(extra) q = [q[0] + extra[0], q[1] + extra[1]]; eqSvg.push(`<line x1="${q[0] - 4}" y1="${q[1]}" x2="${q[0] + 4}" y2="${q[1]}" class="eq"/><circle cx="${q[0]}" cy="${q[1]}" r="8" class="plate"/>`); y0 = Math.min(y0, q[1] - 10); y1 = Math.max(y1, q[1] + 10); x0 = Math.min(x0, q[0] - 10); x1 = Math.max(x1, q[0] + 10); }
     if(type === 'plate'){ eqSvg.push(`<line x1="${q[0]}" y1="${q[1]}" x2="${q[0]}" y2="${q[1] + 8}" class="strap"/><circle cx="${q[0]}" cy="${q[1] + 13}" r="5" class="plate"/>`); y1 = Math.max(y1, q[1] + 20); }
+    if(type === 'db'){ if(extra) q = [q[0] + extra[0], q[1] + extra[1]]; eqSvg.push(`<line x1="${q[0] - 5}" y1="${q[1]}" x2="${q[0] + 5}" y2="${q[1]}" class="dbar"/><rect x="${q[0] - 8}" y="${q[1] - 4}" width="4" height="8" rx="1" class="dbell"/><rect x="${q[0] + 4}" y="${q[1] - 4}" width="4" height="8" rx="1" class="dbell"/>`); y0 = Math.min(y0, q[1] - 7); x0 = Math.min(x0, q[0] - 10); x1 = Math.max(x1, q[0] + 10); }
+    if(type === 'backpad'){ const g = at(extra); eqSvg.push(`<line x1="${q[0] - 6}" y1="${q[1] + 2}" x2="${g[0] - 6}" y2="${g[1] - 2}" class="eq"/>`); x0 = Math.min(x0, g[0] - 10); }
+    if(type === 'sled2') eqSvg.push(`<line x1="${q[0] - 9}" y1="${q[1] + 1}" x2="${q[0] + 9}" y2="${q[1] + 1}" class="eq"/>`);
+    if(type === 'boxf'){ const g = at(extra)[1] + 1; eqSvg.push(`<rect x="${q[0] - 9}" y="${q[1] + 2}" width="18" height="${Math.max(4, g - q[1] - 2)}" rx="1" class="eq2"/>`); x0 = Math.min(x0, q[0] - 11); }
+    if(type === 'seat'){ eqSvg.push(`<rect x="${q[0] - 11}" y="${q[1] + 3}" width="20" height="4" rx="2" class="eq2"/><line x1="${q[0] - 1}" y1="${q[1] + 7}" x2="${q[0] - 1}" y2="${q[1] + 18}" class="strap"/>`); y1 = Math.max(y1, q[1] + 19); }
+    if(type === 'pad'){ if(extra) q = [q[0] + extra[0], q[1] + extra[1]]; eqSvg.push(`<circle cx="${q[0]}" cy="${q[1] - (extra ? 0 : 4)}" r="4" class="eq2"/>`); }
+    if(type === 'mbar') eqSvg.push(`<line x1="${q[0]}" y1="${q[1] - 7}" x2="${q[0]}" y2="${q[1] + 7}" class="eq"/>`);
+    if(type === 'mbarh') eqSvg.push(`<line x1="${q[0] - 7}" y1="${q[1]}" x2="${q[0] + 7}" y2="${q[1]}" class="eq"/>`);
+    if(type === 'sled') eqSvg.push(`<line x1="${q[0] + 1}" y1="${q[1] - 13}" x2="${q[0] + 6}" y2="${q[1] + 11}" class="eq"/>`);
     if(type === 'bench'){ eqSvg.push(`<rect x="${q[0] - 34}" y="${q[1] + 3}" width="42" height="4" rx="2" class="eq2"/><line x1="${q[0] - 13}" y1="${q[1] + 7}" x2="${q[0] - 13}" y2="${q[1] + 30}" class="strap"/>`); }
     if(type === 'box'){ eqSvg.push(`<rect x="${q[0] - 8}" y="${q[1] + 1}" width="16" height="22" class="eq2"/>`); y1 = Math.max(y1, q[1] + 24); }
     if(type === 'plates'){ eqSvg.push(`<rect x="${q[0] - 6}" y="${q[1] + 1}" width="12" height="5" class="eq2"/>`); eqSvg.push({ floor:q[1] + 7 }); y1 = Math.max(y1, q[1] + 12); }
@@ -1168,6 +1198,8 @@ function figSvg(f, cls='fig'){
     const ax = x1 - 6, mid = (y0 + y1) / 2;
     if(f.arrow === 'up') arrow = `<path d="M${ax} ${mid + 10} V${mid - 10} m-4 5 l4 -5 l4 5" class="arrow"/>`;
     else if(f.arrow === 'down') arrow = `<path d="M${ax} ${mid - 10} V${mid + 10} m-4 -5 l4 5 l4 -5" class="arrow"/>`;
+    else if(f.arrow === 'fwd') arrow = `<path d="M${ax - 12} ${y0 + 6} h16 m-5 -4 l5 4 l-5 4" class="arrow"/>`;
+    else if(f.arrow === 'back') arrow = `<path d="M${ax + 4} ${y0 + 4} h-16 m5 -4 l-5 4 l5 4" class="arrow"/>`;
     else arrow = `<path d="M${ax - 6} ${mid} a6 6 0 1 1 6 6 m-3 -3 l3 3 l-3 3" class="arrow"/>`;
     x1 += 2;
   }
@@ -1181,6 +1213,20 @@ function figSvg(f, cls='fig'){
 
 /* ---------- Body techniky ⚠️ (obecné rady, ne lékařské) ---------- */
 const TIPS = {
+  leg_press:['Chodidla na šířku ramen, celá na desce.','Spouštěj, dokud bedra drží u opěrky.','Kolena nahoře úplně nezamykej.'],
+  hack_squat:['Záda a ramena celou dobu na opěrce.','Chodidla na šířku ramen, paty na desce.','Kolena jdou ve směru špiček.'],
+  split_db:['Jedna noha vepředu, druhá vzadu na špičce.','Klesej svisle dolů, trup rovně.','Opakování počítej na každou nohu.'],
+  db_bench:['Lopatky stažené k sobě, chodidla pevně na zemi.','Lokty asi 45° od těla, ne úplně do stran.','Činky spouštěj pomalu k hrudníku.'],
+  chest_press:['Madla ve výšce středu hrudníku.','Lopatky opřené, ramena dolů.','Tlač dopředu a pomalu se vracej.'],
+  rdl_db:['Kolena mírně pokrčená, boky tlač dozadu.','Činky klouzají těsně podél nohou.','Záda rovná. Jdi jen tak hluboko, dokud je udržíš.'],
+  hip_thrust_m:['Pás nebo válec leží na bocích, záda opřená.','Zatlač patami a zvedni boky do roviny.','Nahoře stáhni hýždě, neprohýbej záda.'],
+  back_ext:['Opěrka těsně pod boky.','Předkloň se s rovnými zády.','Zvedni se jen do roviny, nezakláněj se.'],
+  db_press:['Zpevni břicho a hýždě, nezakláněj se.','Tlač z úrovně uší nahoru.','Lokty mírně před tělem.'],
+  shoulder_press:['Záda opřená, břicho zpevněné.','Tlač nahoru, ramena netahej k uším.','Pomalu dolů k úrovni uší.'],
+  lat_pulldown:['Stehna zapřená pod válcem.','Lokty táhni dolů, tyč k horní části hrudníku.','Nezakláněj se a pomalu vracej.'],
+  seated_row:['Záda rovná, hrudník nahoru.','Přitáhni k břichu a stáhni lopatky.','Pomalu vracej, nehoupej se.'],
+  db_row:['Koleno a ruka opřené o lavici nebo židli, záda rovná.','Loket táhni podél těla k boku.','Pak vyměň ruku. Opakování počítej na každou ruku.'],
+  row_m:['Hrudník opřený o polstr.','Lokty táhni dozadu a stáhni lopatky.','Pomalu vracej, hrudník zůstává opřený.'],
   squat:['Činka na horní části zad, hrudník nahoru.','Kolena jdou ve směru špiček, paty na zemi.','Dolů aspoň do vodorovné polohy stehen, záda rovná.'],
   deadlift:['Činka nad středem chodidla, těsně u holení.','Záda rovná, lopatky dozadu, tlač nohama do země.','Nahoře dopni boky, nezakláněj se.'],
   bench:['Lopatky stažené k sobě a dolů, chodidla pevně na zemi.','Činku spouštěj na spodní část hrudníku, lokty asi 45° od těla.','Zápěstí rovně nad lokty.'],
@@ -1273,7 +1319,7 @@ function isoWeekKey(s){
 }
 const fmtTime = sec => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec/60)}:${pad2(sec % 60)}`; };
 const TPL_NAME = { A1:'Kalistenika 1', A2:'Kalistenika 2', B1:'Síla – dřep + bench', B2:'Síla – mrtvý tah + tlak', C1:'Na cesty 1', C2:'Na cesty 2' };
-const KIND_NAME = { normal:'', deload:'lehčí týden', boss:'boss týden' };
+const KIND_NAME = { normal:'', deload:'lehčí týden', boss:'boss týden', 'return':'návrat po pauze' };
 
 // ODHAD: výchozí předpis pro rozcvičku a zklidnění
 const LIST_DOSE = {
@@ -1344,6 +1390,8 @@ async function ensureDefaults(){
     }
     m.platesFix1 = new Date().toISOString(); changed = true;
   }
+  // 2.5.0: stará data se nemění, jen přibývají nová nepovinná pole. Pro jistotu jednou uložit celou zálohu.
+  if(!m.backup250 && await autoBackup('pred-2-5-0')){ m.backup250 = new Date().toISOString(); changed = true; }
   if(changed) await writeStores({ meta:m, settings:st, ...extra });
 }
 // Automatická záloha před jednorázovou úpravou dat: celý export do localStorage (poslední 2), ke stažení v Profilu.
@@ -1353,7 +1401,8 @@ async function autoBackup(tag){
     const all = await loadAll(), list = JSON.parse(localStorage.getItem(KEY_AUTOBACKUP) || '[]');
     list.push({ tag, at:new Date().toISOString(), data:buildExport(all) });
     localStorage.setItem(KEY_AUTOBACKUP, JSON.stringify(list.slice(-2)));
-  }catch(e){ console.warn('autoBackup', e); }
+    return true;
+  }catch(e){ console.warn('autoBackup', e); return false; }
 }
 function autoBackups(){ try{ return JSON.parse(localStorage.getItem(KEY_AUTOBACKUP) || '[]'); }catch(e){ return []; } }
 
@@ -1362,17 +1411,27 @@ const activePause = () => (S.meta?.pauses || []).find(p => !p.to);
 const pausedOn = date => (S.meta?.pauses || []).some(p => p.from <= date && date <= (p.to || '9999-12-31'));
 // „Dovolená / jsem pryč“ = místo běžného plánu krátké tréninky bez vybavení (nemoc a zranění = úplný klid)
 const travelPause = () => { const p = activePause(); return p?.reason === 'vacation' ? p : null; };
+// Návrat po pauze (2.5.0, ODHAD): po 7 a více celých dnech bez běžného tréninku (A/B) je první týden lehčí.
+// Počítá se z historie, nic se neukládá. Krátké tréninky C se nepočítají, chybí v nich zátěž.
+const RETURN_GAP = 8, RETURN_DAYS = 7;
+function isReturn(date){
+  const ds = [...new Set([...doneSessions().filter(s => s.type !== 'C' && s.date <= date).map(s => s.date), date])].sort();
+  for(let i = ds.length - 1; i > 0; i--) if(daysBetween(ds[i-1], ds[i]) >= RETURN_GAP) return daysBetween(ds[i], date) < RETURN_DAYS;
+  return false;
+}
+const returnWeek = mon => { const l = doneSessions().filter(s => mondayOf(s.date) === mon); return l.some(s => s.kind === 'return') && !l.some(s => s.kind === 'boss'); };
 function cycleInfo(date){
   const start = S.meta.cycle.startDate, mon = mondayOf(date);
   if(mon < start) return { pre:true, week:0, index:-1 };
   let n = 0;
   for(let w = start; w < mon; w = addDays(w, 7)){
     let full = true; for(let i = 0; i < 7; i++) if(!pausedOn(addDays(w, i))){ full = false; break; }
-    if(!full) n++;
+    if(!full && !(n % 6 === 5 && returnWeek(w))) n++;   // boss týden, který padl na návrat po pauze, se zopakuje
   }
   return { pre:false, week: n % 6 + 1, index: Math.floor(n / 6) };
 }
 function kindFor(date){
+  if(isReturn(date)) return 'return';   // má přednost i před bossem: po pauze žádný test na maximum
   const ci = cycleInfo(date);
   if(ci.week !== 6) return 'normal';
   const mon = mondayOf(date), td = S.profile.trainingDays;
@@ -1438,7 +1497,7 @@ function liftItem(id, block, kind){
   if(!ls || !ls.enabled || ls.workingWeightKg == null) return null;
   const nt = ls.nextTarget || { weightKg:ls.workingWeightKg, reps:Array(ls.sets).fill(ls.repMin) };
   let w = nt.weightKg, reps = nt.reps.slice(), nSets = ls.sets;
-  if(kind === 'deload' || kind === 'boss'){ nSets = 2; w = Math.max(0, roundDown(w * 0.9)); reps = Array(nSets).fill(ls.repMin); }
+  if(kind !== 'normal'){ nSets = 2; w = Math.max(0, roundDown(w * 0.9)); reps = Array(nSets).fill(ls.repMin); }
   const restProfile = ls.repMin <= 5 ? 'heavy' : 'volume';
   const restSec = LIFT_REST[id] && !S.settings?.restOverrides?.[restProfile] ? LIFT_REST[id] : restOf(restProfile);
   const sets = [];
@@ -1696,6 +1755,12 @@ function todayPlan(){
   const templateId = todayChoice?.templateId || nextTemplate(type);
   return buildSession(type, templateId, kindFor(d), d);
 }
+// Připomínka zálohy na Dnes: jen když už je co ztratit a od poslední zálohy uběhlo 14 dní
+function backupDue(){
+  if(!doneSessions().length) return false;
+  const last = S.meta.lastBackupAt || S.meta.createdAt;
+  return !last || daysBetween(ymd(new Date(last)), today()) >= (S.settings?.backupReminderDays || 14);
+}
 function vToday(){
   const d = today(), gm = gameSafe() || { level:xpLevel(S.meta.xpTotal), streak:{ cur:0, weeks:[], need:4 } }, xp = gm.level, ci = cycleInfo(d), pause = activePause();
   const wk = weekView(d);
@@ -1725,10 +1790,11 @@ function vToday(){
       ${skippedToday ? `<div class="note">Dnešní trénink je označený jako vynechaný.</div>` : ''}
       ${plan.circuit ? `<div class="note info">Kruhový trénink: od každého cviku jedna série, pak další kolo. Pauzy jen ${TRAVEL_REST} s.</div>` : ''}
       ${plan.kind === 'boss' ? `<div class="note info">👹 <b>Boss!</b> ${plan.type === 'B' ? 'Test 3RM (3 opakování s maximem) – jen s jistícími tyčemi a s parťákem, když to jde.' : 'Maximální výdrž nebo počet opakování v aktuální úrovni, jen v čisté technice.'} Porazíš ho, když překonáš aspoň 60 % minulých výsledků. ${EST}</div>` : ''}
+      ${plan.kind === 'return' ? `<div class="note info">Po delší pauze začínáš první týden lehčeji: asi o 10 % menší váhy a jen 2 série. ${EST} Tvoje běžné váhy zůstávají uložené.</div>` : ''}
       ${plan.kind === 'deload' ? `<div class="note info">Lehčí týden: méně sérií a nižší zátěž. Na konci týdne čeká boss 👹</div>` : ''}
-      ${plan.plan.map(it => `<div class="pl ${it.refType === 'list' ? 'pl-list' : ''}">
-        <div class="between"><b>${esc(it.title)}</b>${it.est ? EST : ''}</div>
-        <div class="small muted">${it.gatePart ? esc(it.sub) + ': ' : ''}${itemSummary(it)}</div></div>`).join('')}
+      ${plan.plan.map((it, i) => { const list = it.refType === 'list', txt = `<div class="between"><b>${esc(it.title)}</b>${it.est ? EST : ''}</div>
+        <div class="small muted">${it.gatePart ? esc(it.sub) + ': ' : ''}${itemSummary(it)}</div>`;
+        return list ? `<div class="pl pl-list">${txt}</div>` : `<div class="pl tap" data-act="ex-detail" data-v="${i}">${figSvg(figFor(it.refType, it.refId), 'fig sm')}<div class="grow">${txt}</div><span class="muted">›</span></div>`; }).join('')}
       ${plan.plan.filter(it => it.block === 'main').length === 0 && plan.type === 'A' ? `<div class="note">Na tenhle trénink nemáš vybranou žádnou dovednost s prioritou. Nastav priority v re-testu.</div>` : ''}
       <div class="chips" style="margin-top:12px">
         ${(away ? ['C1','C2'] : ['A1','A2','B1','B2','C1','C2']).map(t => `<button class="chip ${plan.templateId === t ? 'on' : ''}" data-act="pick-tpl" data-v="${t}">${t}</button>`).join('')}
@@ -1743,6 +1809,8 @@ function vToday(){
   <p class="small muted">${cyc} · 🔥 série ${gm.streak.cur} ${gm.streak.cur === 1 ? 'týden' : gm.streak.cur >= 2 && gm.streak.cur <= 4 ? 'týdny' : 'týdnů'}${gm.streak.weeks.at(-1) ? ` (tento týden ${gm.streak.weeks.at(-1).n}/${gm.streak.need})` : ''}</p>
   ${away ? `<div class="card"><div class="between"><b>🏖️ Jsi pryč od ${fmtDate(away.from)}</b><button class="btn" style="min-height:44px" data-act="pause-end">Jsem zpátky</button></div>
     <p class="small muted" style="margin:6px 0 0">Krátké tréninky se počítají do série týdnů. Když je nestihneš, týden se jen zmrazí ❄️.</p></div>` : ''}
+  ${painAlert().length ? `<div class="note bad">Za poslední dva týdny opakovaně zapisuješ bolest: <b>${esc(painAlert().join(', '))}</b>. Zajdi s tím k lékaři nebo fyzioterapeutovi.</div>` : ''}
+  ${backupDue() ? `<div class="note"><div class="between"><span>${S.meta.lastBackupAt ? 'Dlouho nemáš zálohu.' : 'Zatím nemáš žádnou zálohu.'}</span><button class="btn" style="min-height:44px" data-act="export">Uložit zálohu</button></div></div>` : ''}
   ${main}
   <div class="card"><h3>Tento týden</h3>
     <div class="week">${wk.map(w => `<div class="wd ${w.date === d ? 'now' : ''} st-${w.status}">
@@ -1779,10 +1847,21 @@ async function persistAct(){
   await writeStores({ sessions:[ACT.s], sets:ACT.sets });
 }
 // Trenér (bod 9): před tréninkem A krátký dotaz na bolest. Nejde o lékařskou radu.
-const PAIN_AREAS = [['elbows','Lokty'],['wrists','Zápěstí'],['shoulders','Ramena'],['biceps_tendon','Šlacha bicepsu']];
+const PAIN_AREAS = LIMIT_AREAS.map(a => [a.id, a.name]);
+const painName = id => LIMIT_AREAS.find(a => a.id === id)?.name || id;
+const itRisk = it => it.risk || EX[it.refId]?.risk || [];
+const painAreasOf = s => [...new Set([...(s.pain?.areas || []), ...(s.pain?.during || []).map(p => p.area)])];
+// Fyzio: stejné místo aspoň ve 3 trénincích za 14 dní → doporučit lékaře
+function painAlert(){
+  const from = addDays(today(), -13), c = {};
+  for(const s of realSessions()) if(s.date >= from) for(const a of painAreasOf(s)) c[a] = (c[a] || 0) + 1;
+  return Object.keys(c).filter(a => c[a] >= 3).map(painName);
+}
 const PAIN_SKIP = { elbows:['planche','iron_cross'], biceps_tendon:['planche','iron_cross','back_lever'], wrists:['planche'] };
 // vynechat dovednost i její doplňky, které zatěžují bolavý kloub (lokty, zápěstí, biceps; ramena jen varování)
-const painHit = (it, sel, skip) => skip.has(it.skillId) ||
+// U síly (B) se vynechá každý cvik, který bolavé místo zatěžuje, i hlavní.
+const painHit = (it, sel, skip, type) => skip.has(it.skillId) ||
+  (type === 'B' && it.refType === 'exercise' && !it.skillId && itRisk(it).some(r => sel.has(r))) ||
   ((it.block === 'accessory' || it.travel) && it.refType === 'exercise' && (it.risk || EX[it.refId]?.risk || []).some(r => r !== 'shoulders' && sel.has(r)));
 function painCheck(plan){
   return new Promise(res => {
@@ -1790,9 +1869,9 @@ function painCheck(plan){
     const m = document.createElement('div'); m.className = 'modal';
     const draw = () => {
       const skip = new Set([...sel].flatMap(a => PAIN_SKIP[a] || []));
-      const hit = plan.plan.filter(it => painHit(it, sel, skip)).map(it => it.title);
+      const hit = plan.plan.filter(it => painHit(it, sel, skip, plan.type)).map(it => it.title);
       m.innerHTML = `<div class="sheet"><h2>Bolí tě něco?</h2>
-        <p class="muted">Lokty, zápěstí, ramena nebo šlacha bicepsu (přední část ramene, vnitřní strana lokte).</p>
+        <p class="muted">Myslím bolest, ne únavu nebo namožené svaly. Šlacha bicepsu = přední část ramene a vnitřní strana lokte.</p>
         <div class="chips">${PAIN_AREAS.map(([id, n]) => `<button class="chip ${sel.has(id) ? 'bad' : ''}" data-p="${id}">${n}</button>`).join('')}</div>
         ${hit.length ? `<div class="note">Dnes vynechám: ${esc([...new Set(hit)].join(', '))}. Ostatní cvičení jen opatrně a bez bolesti.</div>`
           : sel.size ? `<div class="note">Cvič opatrně. Když bolest při cviku sílí, cvik přeskoč.</div>` : ''}
@@ -1807,7 +1886,9 @@ function painCheck(plan){
       if(e.target.closest('[data-go]')){
         const skip = new Set([...sel].flatMap(a => PAIN_SKIP[a] || []));
         if(sel.size) plan.pain = { areas:[...sel], when:'before', skipped:[...skip] };
-        plan.plan = plan.plan.filter(it => !painHit(it, sel, skip));
+        const left = plan.plan.filter(it => !painHit(it, sel, skip, plan.type));
+        if(!left.some(it => it.refType !== 'list')){ toast('Dnes by nezbyl žádný bezpečný cvik. Radši si odpočiň.'); return; }
+        plan.plan = left;
         m.remove(); res(true); return;
       }
       if(e.target.closest('[data-cancel]') || e.target === m){ m.remove(); res(false); }
@@ -1818,7 +1899,7 @@ function painCheck(plan){
 async function startSession(mode){
   const plan = todayPlan(); if(!plan) return;
   audioUnlock();
-  if(plan.type !== 'B' && !(await painCheck(plan))) return;
+  if(!(await painCheck(plan))) return;
   plan.estimatedMin = Math.round(estimateSec(plan.plan, plan.circuit) / 60);
   plan.status = 'in_progress'; plan.startedAt = new Date().toISOString();
   if(mode === 'test') plan.test = true;
@@ -1881,7 +1962,7 @@ function vActive(){
       const n = itemSets(p.id).length, tot = p.sets.length;
       const st = n >= tot ? 'done' : i === ACT.cur.i ? 'cur' : '';
       return `<div class="pi ${st}" data-act="jump" data-v="${i}"><div class="between"><b>${esc(p.title)}</b>
-        <span class="small muted">${p.refType === 'list' ? (n ? '✓' : '') : `${n}/${tot}`}</span></div>
+        <span class="small muted">${p.refType === 'list' ? (n ? '✓' : '') : p.pain ? '🩹 vynecháno' : p.skipped && n < tot ? 'přeskočeno' : `${n}/${tot}`}</span></div>
         ${n && p.refType !== 'list' ? `<div class="chips small" style="margin-top:4px">${itemSets(p.id).map(x =>
           `<button class="chip sm ${x.isWarmup ? 'wu' : ''} q-${x.quality || ''} ${x.tooHeavy ? 'heavy' : ''}" data-act="edit-set" data-id="${x.id}">${esc(actualText(p, x))}</button>`).join('')}</div>` : ''}
       </div>`; }).join('')}</div>`;
@@ -1907,7 +1988,7 @@ function setCard(it){
   const isSkill = !!it.skillId;
   const blockName = { warmup:'rozcvička', main:'hlavní blok', accessory:'doplněk', cooldown:'zklidnění' }[it.block];
   let inputs = '';
-  if(mk === 'weight') inputs = stepper('weightKg', inp.weightKg, plateStep(it.measure), it.measure === 'added_weight_reps' ? 'kg závaží' : 'kg', 'Váha') + stepper('reps', inp.reps, 1, 'opak.', 'Opakování');
+  if(mk === 'weight') inputs = stepper('weightKg', inp.weightKg, it.step || plateStep(it.measure), it.measure === 'added_weight_reps' ? 'kg závaží' : 'kg', 'Váha') + stepper('reps', inp.reps, 1, 'opak.', 'Opakování');
   else if(mk === 'hold') inputs = stepper('holdSec', inp.holdSec, 1, 's', 'Výdrž') +
     `<button class="btn block sw ${ACT.sw ? 'on' : ''}" data-act="sw">${ACT.sw ? '⏹ Stop' : '⏱ Stopky'}<span id="swv">${ACT.sw ? ' ' + Math.floor((Date.now() - ACT.sw) / 1000) + ' s' : ''}</span></button>`;
   else inputs = stepper('reps', inp.reps, 1, it.perSide ? 'opak. / strana' : 'opak.', 'Opakování');
@@ -1925,9 +2006,104 @@ function setCard(it){
     <div class="inputs">${inputs}</div>
     ${qual}
     ${heavy}
-    <button class="btn ghost block" style="margin-top:14px;min-height:44px;font-size:15px" data-act="skip-item">Přeskočit cvik</button>
+    <div class="acts">${swapFrom(it) ? '<button class="btn ghost" data-act="swap">🔄 Vyměnit</button>' : ''}<button class="btn ghost" data-act="skip-item">Přeskočit</button><button class="btn ghost" data-act="pain">🩹 Bolí to</button></div>
   </div>
   ${ACT.rest ? '' : `<div class="footer"><div class="inner"><button class="btn primary" data-act="log">Zapsat sérii ✓</button></div></div>`}`;
+}
+
+/* ---------- Bolest během tréninku: cvik vynechat a zapsat ---------- */
+function painSheet(){
+  const it = curItem(); if(!it || it.refType === 'list') return;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet"><h2>Co bolí?</h2><p class="muted">${esc(it.title)} vynechám a bolest zapíšu. Zátěž na příště se nezmění.</p>
+    <div class="chips">${PAIN_AREAS.map(([id, n]) => `<button class="chip" style="min-height:48px" data-p="${id}">${n}</button>`).join('')}</div>
+    <p class="small muted">Ostrá bolest, brnění nebo tlak na hrudi: přestaň cvičit a řeš to s lékařem.</p>
+    <button class="btn ghost block" data-cancel>Zrušit</button></div>`;
+  m.addEventListener('click', async e => {
+    const p = e.target.closest('[data-p]');
+    if(p){
+      m.remove(); if(!ACT) return;
+      const pain = ACT.s.pain || (ACT.s.pain = { areas:[], when:'during', skipped:[] });
+      (pain.during ||= []).push({ area:p.dataset.p, refId:it.refId, at:new Date().toISOString() });
+      it.pain = p.dataset.p; it.skipped = true; ACT.rest = null;
+      ACT.cur = firstOpen() || { i:ACT.s.plan.length, k:0 }; resetInput(); await persistAct(); render(); scrollTo(0, 0);
+      toast('Zapsáno, cvik vynechán.');
+    } else if(e.target.closest('[data-cancel]') || e.target === m) m.remove();
+  });
+  document.body.appendChild(m);
+}
+
+/* ---------- Výměna cviku jen pro dnešek (2.5.0) ----------
+   Jen síla a doplňky, nikdy dovednosti ani boss. Náhrada má vlastní paměť v meta.swap,
+   takže liftState, meta.accessory ani rekordy hlavních cviků se nezmění. Startovní váhy = ODHAD. */
+const SWAPS = {
+  squat:['leg_press','hack_squat','split_db'], bench:['db_bench','chest_press'], deadlift:['rdl_db','hip_thrust_m','back_ext'],
+  ohp:['db_press','shoulder_press'], dip_weighted:['ring_dip','dip','chest_press'], pullup_weighted:['lat_pulldown','pullup','seated_row'],
+  ring_row:['seated_row','db_row','row_m'], hanging_leg_raise:['compression_lift','hollow_hold'], straight_arm_pulldown:['tuck_fl_row'],
+};
+const SWAP_REPS = [8, 12];
+const isDb = id => (EX[id]?.equipment || []).includes('dumbbells');
+const swapStep = id => isDb(id) ? 2 : 5;
+const swapFrom = it => { const f = it.swap?.from || it.refId; return ACT?.s.kind !== 'boss' && it.refType === 'exercise' && !it.skillId && !it.travel && !it.boss && SWAPS[f] ? f : null; };
+function swapStart(id){
+  const bw = Number(S.profile.bodyweightKg) || 75, w = l => (S.liftState || []).find(x => x.exerciseId === l)?.workingWeightKg || 0;
+  const raw = { leg_press:w('squat') * 1.5, hack_squat:w('squat') * 0.7, split_db:w('squat') * 0.2, db_bench:w('bench') * 0.32, chest_press:w('bench') * 0.75,
+    rdl_db:w('deadlift') * 0.25, hip_thrust_m:w('deadlift') * 0.8, db_press:w('ohp') * 0.4, shoulder_press:w('ohp') * 0.9,
+    lat_pulldown:bw * 0.75, seated_row:bw * 0.65, db_row:bw * 0.27, row_m:bw * 0.55 }[id] || 0;
+  const st = swapStep(id); return Math.max(isDb(id) ? 6 : 20, roundDown(raw, st));
+}
+function swapItem(id, from, orig, nSets){
+  const ex = EX[id], mk = measureKind(ex.measure), mem = S.meta.swap?.[id], light = ACT.s.kind !== 'normal', t = {};
+  if(mk === 'hold') t.holdSec = mem?.holdSec ?? 25;
+  else { t.reps = mem?.reps ?? (id === 'pullup' || id === 'ring_dip' ? 6 : 8); if(mk === 'weight') t.repMax = SWAP_REPS[1]; }
+  if(mk === 'weight'){ t.weightKg = mem?.weightKg ?? swapStart(id); if(light) t.weightKg = Math.max(swapStep(id), roundDown(t.weightKg * 0.9, swapStep(id))); }
+  const sets = Array.from({ length:nSets }, () => ({ ...t }));
+  if(mk === 'weight' && orig.block === 'main') sets.unshift({ weightKg:Math.max(swapStep(id), roundDown(t.weightKg * 0.5, swapStep(id))), reps:8, isWarmup:true });
+  return { id:uuid(), block:orig.block, refType:'exercise', refId:id, title:ex.nameCs, sub:`${ex.name} · dnes místo: ${exName(from)}`, measure:ex.measure,
+           restProfile:orig.restProfile, restSec:orig.restSec, sets, perSide:/per_side/.test(ex.measure), est:!mem,
+           ...(mk === 'weight' ? { step:swapStep(id) } : {}), extra: ['split_db','db_row'].includes(id) ? (id === 'db_row' ? 'váha jednoručky, opakování na každou ruku' : 'váha jedné činky, opakování na každou nohu') : isDb(id) ? 'váha jedné činky' : '',
+           swap:{ from, orig } };
+}
+function swapSheet(){
+  const it = curItem(), from = it && swapFrom(it); if(!from) return;
+  const pain = new Set(painAreasOf(ACT.s)), used = new Set(ACT.s.plan.map(p => p.refId));
+  const alts = SWAPS[from].filter(id => !used.has(id) && !itRisk({ refId:id }).some(r => pain.has(r)));
+  const back = it.swap && !itemSets(it.id).length;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet"><h2>Vyměnit jen pro dnešek</h2><p class="muted small">Místo cviku ${esc(exName(from))}. Jeho váha na příště zůstane stejná.</p>
+    ${alts.map(id => `<div class="pl tap" data-x="${id}">${figSvg(FIG[id], 'fig sm')}<b class="grow">${esc(exName(id))}</b><span class="muted">›</span></div>`).join('') || '<p>Vhodná náhrada teď není. Cvik můžeš přeskočit a vrátit se k němu klepnutím v plánu.</p>'}
+    ${back ? `<button class="btn block" data-back>↩︎ Zpět na ${esc(exName(from))}</button>` : ''}
+    <button class="btn ghost block" data-cancel>Zavřít</button></div>`;
+  m.addEventListener('click', async e => {
+    const x = e.target.closest('[data-x]')?.dataset.x, b = e.target.closest('[data-back]');
+    if(!x && !b){ if(e.target.closest('[data-cancel]') || e.target === m) m.remove(); return; }
+    m.remove(); if(!ACT || curItem() !== it) return;
+    const P = ACT.s.plan, at = P.indexOf(it);
+    if(b){
+      const o = it.swap.orig, cut = P.find(p => p.id === o.id);
+      if(cut){ cut.sets = o.sets; delete cut.cut; P.splice(at, 1); ACT.cur = { i:P.indexOf(cut), k:itemSets(cut.id).length }; }
+      else { P[at] = o; ACT.cur = { i:at, k:0 }; }
+    } else {
+      const doneN = itemSets(it.id).length, left = it.sets.filter(t => !t.isWarmup).length - itemSets(it.id).filter(t => !t.isWarmup).length;
+      const orig = it.swap && !doneN ? it.swap.orig : JSON.parse(JSON.stringify(it));
+      const n = swapItem(x, from, orig, Math.max(1, left));
+      if(doneN){ it.sets = it.sets.slice(0, doneN); it.cut = true; P.splice(at + 1, 0, n); ACT.cur = { i:at + 1, k:0 }; }
+      else { P[at] = n; ACT.cur = { i:at, k:0 }; }
+    }
+    ACT.rest = doneRest(ACT.rest); resetInput(); await persistAct(); render(); scrollTo(0, 0);
+    toast(b ? `Zpět: ${exName(from)}` : `Dnes místo toho: ${exName(x)}`);
+  });
+  document.body.appendChild(m);
+}
+const doneRest = r => r && r.end > Date.now() ? r : null;   // běžící pauza pokračuje i po výměně
+function exDetail(i){
+  const it = todayPlan()?.plan[i]; if(!it) return;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet"><h2>${esc(it.title)}</h2><p class="small muted">${itemSummary(it)}</p>
+    <div class="figbox">${figSvg(figFor(it.refType, it.refId))}</div>${howToHtml(it, true)}
+    <button class="btn ghost block" data-cancel>Zavřít</button></div>`;
+  m.addEventListener('click', e => { if(e.target.closest('[data-cancel]') || e.target === m) m.remove(); });
+  document.body.appendChild(m);
 }
 
 /* ---------- Zápis série ---------- */
@@ -1962,7 +2138,7 @@ function offerLower(it, rec){
   const mk = measureKind(it.measure);
   let opts = [];
   if(mk === 'weight'){
-    const w = rec.actual.weightKg, step = plateStep(it.measure);
+    const w = rec.actual.weightKg, step = it.step || plateStep(it.measure);
     const a = Math.max(0, w - step), b = Math.max(0, roundDown(w * 0.9, step));
     opts = [...new Set([a, b])].filter(x => x < w).map(x => ({ label:`${it.measure === 'added_weight_reps' ? '+' : ''}${fmt(x)} kg`, ov:{ weightKg:x } }));
   } else if(mk === 'hold'){
@@ -2198,6 +2374,24 @@ function computeProgress(session, sets){
     const xs = sets.filter(x => x.itemId === it.id && !x.isWarmup);
     if(!xs.length || it.refType === 'list') continue;
     const mk = measureKind(it.measure);
+    const hold0 = !!(it.pain || it.cut);   // bolest nebo výměna uprostřed cviku → cíl na příště beze změny
+    if(hold0) changes.push(it.pain ? `${it.title}: bolest (${painName(it.pain)}), zátěž na příště zůstává.` : `${it.title}: vyměněno během cviku, zátěž na příště zůstává.`);
+    /* ----- náhradní cvik: vlastní paměť v meta.swap, hlavní cvik se nemění ----- */
+    if(it.swap){
+      if(!counts || hold0) continue;
+      const metric = mk === 'hold' ? 'holdSec' : 'reps', tg = it.sets.find(t => !t.isWarmup), val = x => x.actual[metric] || 0;
+      const good = xs.length >= it.sets.filter(t => !t.isWarmup).length && xs.every(x => val(x) >= tg[metric] && !x.tooHeavy), hard = xs.some(x => x.tooHeavy);
+      const mem = { [metric]:tg[metric] };
+      if(mk === 'weight'){
+        mem.weightKg = xs.at(-1).actual.weightKg;
+        if(hard){ mem.weightKg = Math.max(it.step, mem.weightKg - it.step); mem.reps = SWAP_REPS[0]; }
+        else if(good && Math.min(...xs.map(val)) >= SWAP_REPS[1]){ mem.weightKg += it.step; mem.reps = SWAP_REPS[0]; }
+        else if(good) mem.reps = Math.min(SWAP_REPS[1], tg.reps + 1);
+      } else mem[metric] = hard ? Math.max(1, Math.min(tg[metric] - 1, ...xs.map(val))) : good ? tg[metric] + (mk === 'hold' ? 2 : 1) : tg[metric];
+      (meta.swap ||= {})[it.refId] = mem;
+      changes.push(`${it.title} (náhrada): příště ${mk === 'weight' ? fmt(mem.weightKg) + ' kg × ' : ''}${mem[metric]}${mk === 'hold' ? ' s' : mk === 'weight' ? '' : ' opak.'}. ${exName(it.swap.from)} zůstává beze změny.`);
+      continue;
+    }
     /* ----- síla (dvojitá progrese) ----- */
     if(it.lift){
       const ls0 = S.liftState.find(l => l.exerciseId === it.refId); if(!ls0) continue;
@@ -2207,10 +2401,10 @@ function computeProgress(session, sets){
       let best = 0; for(const x of xs) if(x.actual.reps > 0 && x.actual.reps <= 12) best = Math.max(best, epley(load(x), x.actual.reps));
       const prevBest = Math.max(0, ...(S.records || []).filter(r => r.refId === it.refId && r.type === 'e1rm').map(r => r.value));
       if(best > 0){
-        ls.e1rmKg = round1(best);
+        ls.e1rmKg = session.kind === 'return' ? Math.max(ls.e1rmKg || 0, round1(best)) : round1(best);   // lehčí váhy po pauze nesmí snížit odhad maxima
         if(best > prevBest + 0.05){ records.push({ id:uuid(), refId:it.refId, type:'e1rm', value:round1(best), date:session.date, setId:null }); if(prevBest > 0){ xp += XP_PR; changes.push(`🏆 ${exName(it.refId)}: nový odhad 1RM ${fmt(added ? best - bw : best)} kg${added ? ' (závaží)' : ''}`); } }
       }
-      if(!counts){ liftState.push(ls); continue; }
+      if(!counts || hold0){ liftState.push(ls); continue; }
       const W = it.sets.find(t => !t.isWarmup).weightKg, inc = ls.incrementKg || 2.5;
       const usedW = xs.at(-1).actual.weightKg;
       const planned = it.sets.filter(t => !t.isWarmup).length;
@@ -2264,7 +2458,7 @@ function computeProgress(session, sets){
       const bk = metric === 'holdSec' ? 'bestHoldSec' : 'bestReps';
       if(bestV > (lv[bk] || 0)){ if(lv[bk] != null){ xp += XP_PR; changes.push(`🏆 ${L.nameCs}: nový rekord ${bestV}${metric === 'holdSec' ? ' s' : ' opak.'}`); } lv[bk] = bestV;
         records.push({ id:uuid(), refId:L.id, type: metric === 'holdSec' ? 'hold' : 'reps', value:bestV, date:session.date, setId:null }); }
-      if(!counts || st.currentLevelId !== L.id || it.maint){ skillState.push(st); continue; }
+      if(!counts || hold0 || st.currentLevelId !== L.id || it.maint){ skillState.push(st); continue; }
       if(it.bridge){   // „most“: když nová úroveň aspoň 3 s / 1 opak., příště normální cíl 70 % nejlepšího
         const min = metric === 'holdSec' ? 3 : 1;
         if(bestV >= min){ const nv = Math.max(min, Math.round(bestV * 0.7)); st.target = { sets:4, [metric]:nv };
@@ -2305,6 +2499,7 @@ function computeProgress(session, sets){
       continue;
     }
     /* ----- krátký trénink bez vybavení: vlastní cíle v meta.travel ----- */
+    if(hold0) continue;
     if(it.travel){
       const hold = mk === 'hold', metric = hold ? 'holdSec' : 'reps', tgt0 = it.sets[0][metric], val = x => x.actual[metric] || 0;
       const allGood = xs.length >= it.sets.length && xs.every(x => val(x) >= tgt0 && !x.tooHeavy), hard = xs.some(x => x.tooHeavy);
@@ -2331,7 +2526,7 @@ function computeProgress(session, sets){
       if(allGood) nv = metric === 'holdSec' ? tgt0 + 2 : tgt0 + 1;
       if(hard) nv = Math.max(metric === 'holdSec' ? 3 : 1, Math.min(tgt0, ...xs.map(x => x.actual[metric] || 0)));
       if(repMax && metric === 'reps' && nv > repMax){ nv = ACC_DEFAULT[it.refId].reps; if(mk === 'weight') mem.weightKg = (mem.weightKg || 0) + 2.5; }
-      if(it.acc){ mem[metric] = nv; meta.accessory[it.refId] = mem; }
+      if(it.acc && counts){ mem[metric] = nv; meta.accessory[it.refId] = mem; }   // lehčí týden a návrat nemění cíle doplňků
     }
   }
   // Brána (průprava) splněna u všech částí → odemkni první úroveň
@@ -2348,7 +2543,7 @@ function computeProgress(session, sets){
     changes.push(`🎉 ${sk.nameCs}: průprava splněna! Odemčeno: ${nx ? nx.nameCs : '–'}.`);
     events.push({ type:'unlock', skillId:sk.id, levelId:lid, nextId: nx?.id || null, gate:true });
   }
-  if(!counts && session.kind !== 'normal') changes.push(session.kind === 'boss' ? 'Boss – zátěž se nemění, testy jen měří.' : 'Lehčí týden – zátěž se nemění.');
+  if(!counts && session.kind !== 'normal') changes.push(session.kind === 'return' ? 'Návrat po pauze – zátěž se nemění, po prvním týdnu se vrátíš na své váhy.' : session.kind === 'boss' ? 'Boss – zátěž se nemění, testy jen měří.' : 'Lehčí týden – zátěž se nemění.');
   meta.xpTotal = (meta.xpTotal || 0) + xp;
   return { liftState, skillState, meta, records, xp, changes, events };
 }
@@ -2451,7 +2646,7 @@ function settingsCard(){
     <div class="between" style="margin-top:12px"><span>Pípat i při ztišeném iPhonu<br><span class="small muted">Pozor: zastaví hudbu ze Spotify. Zapni, jen když cvičíš bez hudby.</span></span><button class="toggle ${st.soundStopsMusic ? 'on' : ''}" data-act="set-toggle" data-id="soundStopsMusic"></button></div>
     <div class="between" style="margin-top:12px"><span>Displej nezhasne během tréninku</span><button class="toggle ${st.wakeLock !== false ? 'on' : ''}" data-act="set-toggle" data-id="wakeLock"></button></div>
     <button class="btn block" style="margin-top:12px" data-act="sound-test">🔔 Vyzkoušet zvuk</button>
-    <p class="small muted" style="margin-top:8px">Verze appky: 2.4.0</p>
+    <p class="small muted" style="margin-top:8px">Verze appky: 2.5.0</p>
   </div>`;
 }
 

@@ -1035,8 +1035,8 @@ const P_HSPU = (o={}) => ({ p:[60,30], t:90, a:[60,120], l:[-90,-90], eq:[['floo
 const P_LSIT = (l, l2, t=-90) => ({ p:[50,50], t, a:[90,90], l, l2, eq:[['floor','w']] });
 const P_FLAG = (l, l2) => ({ p:[78,45], t:180, a:[-150,-150], a2:[150,150], l, l2, eq:[['pole','w']], front:true });
 const P_SUPPORT = eq => ({ t:-90, a:[90,90], l:[95,135], eq:[[eq,'w']] });
-const P_PLANK = { p:[60,60], t:-5, a:[90,90], l:[178,178], eq:[['floor','w']] };
-const P_QUAD = { p:[50,60], t:0, a:[90,90], l:[90,180], eq:[['floor','w']] };
+const P_PLANK = { p:[60,60], t:-29, a:[90,90], l:[151,151], eq:[['floor','w']] };
+const P_QUAD = { p:[50,60], t:-27, a:[90,90], l:[90,180], eq:[['floor','w']] };
 const P_CROSS = (o={}) => ({ t:-90, a:[0,0], a2:[180,180], l:[90,90], eq:[['rings','w'],['rings','w2']], front:true, ...o });
 const P_MU_TOP = eq => ({ t:-90, a:[90,90], l:[90,90], eq:[[eq,'w']], arrow:'up' });
 
@@ -1064,12 +1064,12 @@ const FIG = {
   compression_lift:{ p:[50,70], t:-90, a:[70,80], l:[-10,-10], eq:[['floor',[0,73]]], arrow:'up' },
   side_plank:{ p:[60,55], t:-160, a:[90,90], a2:[-90,-90], l:[20,20], eq:[['floor','w']], front:true },
   scap_pushup:{ ...P_PLANK, arrow:'down' },
-  pseudo_planche_pushup:{ ...P_PLANK, a:[110,110], arrow:'down' },
-  planche_lean:{ ...P_PLANK, p:[55,60], t:-8, a:[118,118] },
-  pike_pushup:{ p:[60,40], t:55, a:[95,95], l:[125,125], eq:[['floor','w']], arrow:'down' },
+  pseudo_planche_pushup:{ ...P_PLANK, t:-27, a:[110,110], l:[153,153], arrow:'down', note:'ruce u boků' },
+  planche_lean:{ ...P_PLANK, p:[55,60], t:-25, a:[118,118], l:[155,155] },
+  pike_pushup:{ p:[60,40], t:25, a:[150,60], l:[117,117], eq:[['floor','w']], arrow:'down' },
   reverse_lunge:{ p:[55,58], t:-88, a:[95,85], l:[5,92], l2:[100,178], eq:[['floor','f']], arrow:'down' },
   single_leg_bridge:{ p:[60,62], t:155, a:[45,0], l:[15,90], l2:[-20,-20], eq:[['floor','f']], arrow:'up' },
-  diamond_pushup:{ ...P_PLANK, arrow:'down' },
+  diamond_pushup:{ ...P_PLANK, arrow:'down', note:'dlaně u sebe' },
   german_hang:{ p:[60,50], t:110, a:[-45,-45], l:[100,100], eq:[['rings','w']] },
   skin_the_cat:{ p:[60,50], t:110, a:[-45,-45], l:[60,150], eq:[['rings','w']], arrow:'rot' },
   ring_support:{ t:-90, a:[90,90], l:[90,90], eq:[['rings','w']] },
